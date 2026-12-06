@@ -377,6 +377,7 @@ W('infrastructure', infra)
 # trade.json — truck freight between län (Trafikanalys Lastbilstrafik 2025, domestic, laden trips)
 # =====================================================================================================
 LAN_BY_NAME = {dm['LAN_NAME'][l]: l for l in lcodes}
+LAN_BY_NAME['Stockholm län'] = '01'  # Trafikanalys spells it without the genitive s
 flows = defaultdict(float); tkm = defaultdict(float)
 for r in TRA['t10061|ar:2025|plan|alan|godsm|riktningh:10|kortyp:1']['rows']:
     a, b, v = LAN_BY_NAME.get(r[1]), LAN_BY_NAME.get(r[2]), r[-1]
