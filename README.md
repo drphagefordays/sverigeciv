@@ -1,6 +1,6 @@
 # sverigeciv: Norden as a strategy game, built from real data
 
-**Live: [drphagefordays.github.io/sverigeciv](https://sverigeciv.davidparker.se/)**
+**Live: [sverigeciv.davidparker.se](https://sverigeciv.davidparker.se/)**
 
 ![Sweden drawn as a 4X strategy map: painted hex terrain, the fjäll, län borders and city banners](media/hero.jpg)
 
