@@ -1,0 +1,14 @@
+# SGU Bergverksstatistik 2025 (Periodiska publikationer 2026:1), Tabell 5 and 11. name|company|metals|rock_and_ore_t|ore_processed_t|type
+Malmberget|LKAB|järn|16169000|9540000|iron
+Kiirunavaara|LKAB|järn|23244270|14424391|iron
+Leveäniemi|LKAB|järn|15378467|4389114|iron
+Kaunisvaara|Kaunis Iron AB|järn|18335558|4164507|iron
+Zinkgruvan|Boliden Mineral AB|zink, bly, koppar|1875282|1506590|lead_zinc
+Lovisagruvan|Lovisagruvan AB|zink, bly, silver|16615|13230|lead_zinc
+Garpenberg|Boliden Mineral AB|zink, bly, koppar|4892498|3650725|lead_zinc
+Fäbodtjärn|Botnia Gold AB|guld|122761|54961|gold
+Kristineberg|Boliden Mineral AB|koppar, bly, zink|735036|473292|copper
+Renström|Boliden Mineral AB|koppar, bly, zink|809758|502137|copper
+Kankberg|Boliden Mineral AB|guld, tellur|686205|516622|gold
+Björkdal|Alkane Resources|guld|1498345|956037|gold
+Aitik|Boliden Mineral AB|koppar, guld|102696055|39180975|copper

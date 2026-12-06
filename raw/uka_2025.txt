@@ -1,0 +1,30 @@
+# UKÄ, Lärosätenas årsredovisningar 2025 (2026-03-26). Tabell 2 helårsstudenter 2025 (anslagsfinansierade+studieavgiftsskyldiga), Tabell 3 totala kostnader 2025 mnkr.
+# name|wikidata_label|hst_anslag|hst_avgift|total_cost_mnkr|note
+Uppsala universitet|Uppsala universitet|28292|1362|9201|Tabell 3 row printed without a column gap (34 597 9 201); read as result 34, balance 597, costs 9 201
+Lunds universitet|Lunds universitet|29259|1480|10988|
+Göteborgs universitet|Göteborgs universitet|28873|575|8382|
+Stockholms universitet|Stockholms universitet|31736|890|6546|
+Umeå universitet|Umeå universitet|18556|245|5768|
+Linköpings universitet|Linköpings universitet|19835|388|5431|
+Karolinska institutet|Karolinska Institutet|6649|272|8693|
+Kungl. Tekniska högskolan|Kungliga Tekniska högskolan|14030|1431|6327|
+Chalmers tekniska högskola|Chalmers tekniska högskola|11020|707|4831|Tabell 3 row printed as 8 964 4 831; read as result 8, balance 964, costs 4 831
+Luleå tekniska universitet|Luleå tekniska universitet|8122|136|2040|
+Sveriges lantbruksuniversitet|Sveriges lantbruksuniversitet|4251|160|4747|Tabell 3 row printed as 81 694 4 747; read as result 81, balance 694, costs 4 747
+Karlstads universitet|Karlstads universitet|10071|20|1509|
+Linnéuniversitetet|Linnéuniversitetet|15134|306|2504|
+Örebro universitet|Örebro universitet|10657|28|1839|
+Mittuniversitetet|Mittuniversitetet|8309|28|1292|
+Malmö universitet|Malmö universitet|13297|223|2248|
+Mälardalens universitet|Mälardalens universitet|8302|108|1483|
+Blekinge tekniska högskola|Blekinge tekniska högskola|2950|181|612|
+Gymnastik- och idrottshögskolan|Gymnastik- och idrottshögskolan|846|0|249|
+Högskolan i Borås|Högskolan i Borås|6579|77|1074|
+Högskolan Dalarna|Högskolan Dalarna|6884|113|797|
+Högskolan i Gävle|Högskolan i Gävle|6920|39|811|
+Högskolan i Halmstad|Högskolan i Halmstad|5963|261|827|
+Stiftelsen Högskolan i Jönköping|Högskolan i Jönköping|7885|649|1264|
+Högskolan Kristianstad|Högskolan Kristianstad|5475|43|731|
+Högskolan i Skövde|Högskolan i Skövde|4489|290|593|
+Högskolan Väst|Högskolan Väst|5294|345|779|
+Södertörns högskola|Södertörns högskola|7361|52|1268|
