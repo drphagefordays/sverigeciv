@@ -8,11 +8,11 @@ from shapely.strtree import STRtree
 from shapely.ops import unary_union, transform as shp_transform
 from pyproj import Transformer
 from collections import Counter
-import geom, rasters
+import geom, rasters, nordic_geom
 
 R = 10.0             # hex radius, km (20 km corner to corner)
-MARGIN = 110.0       # km of context above and below Sweden
-MARGIN_X = 380.0     # km of context east and west (Norway, Finland), so a landscape screen is filled
+MARGIN = 90.0        # km of context above and below the Nordic countries
+MARGIN_X = 90.0      # km of context east and west
 STEP = 2.0           # sample lattice step, km
 OUT = '/tmp/se/web/data'
 import os; os.makedirs(OUT, exist_ok=True)
@@ -23,7 +23,9 @@ lcodes = sorted(lan)
 scb = {}
 for line in open('/tmp/se/raw/scb.txt').read().split('#SCB_JOBS')[0].strip().split('\n')[2:]:
     f = line.split('|'); scb[f[0]] = f[1]
-minx, miny, maxx, maxy = unary_union(list(lan.values())).bounds
+kom_x, lan_x, names_x, lan_of_x, _ = nordic_geom.load()
+kcodes_x = sorted(kom_x); lcodes_x = sorted(lan_x)
+minx, miny, maxx, maxy = unary_union(list(lan.values()) + list(lan_x.values())).bounds
 E0 = minx - MARGIN_X * 1000; N0 = maxy + MARGIN * 1000
 width = (maxx - minx) / 1000 + 2 * MARGIN_X; height = (maxy - miny) / 1000 + 2 * MARGIN
 SQ3 = math.sqrt(3)
@@ -71,6 +73,9 @@ pts = shapely.points(E, N)
 ktree = STRtree([kom[k] for k in kcodes])
 pi, gi = ktree.query(pts, predicate='within')
 kidx = np.full(len(E), -1); kidx[pi] = gi
+xtree = STRtree([kom_x[k] for k in kcodes_x])
+pi, gi = xtree.query(pts, predicate='within')
+kidx_x = np.full(len(E), -1); kidx_x[pi] = gi
 # foreign countries (Natural Earth 10m via world-atlas)
 from_ll = Transformer.from_crs(4326, 3006, always_xy=True)
 tj = json.load(open('/tmp/se/raw/npm/world-atlas-2.0.2/package/countries-10m.json'))
@@ -97,7 +102,7 @@ def topo_features(t, obj):
     return feats
 foreign = []
 for name, polys, ring in topo_features(tj, 'countries'):
-    if name == 'Sweden': continue
+    if name in ('Sweden', 'Norway', 'Finland', 'Denmark'): continue
     for p in polys:
         rings = [ring(r) for r in p]
         lons = [q[0] for q in rings[0]]; lats = [q[1] for q in rings[0]]
@@ -135,7 +140,7 @@ print('dem done')
 bathy = rasters.terrarium(lon, lat, 8)
 print('terrarium done')
 
-np.savez_compressed('/tmp/se/cache/samples.npz', kidx=kidx, fidx=fidx, onland=onland, wc=wc, dem=dem, bathy=bathy, E=E, N=N)
-pickle.dump(dict(cols=cols, rows=rows, R=R, E0=E0, N0=N0, width=width, height=height, MARGIN=MARGIN, kcodes=kcodes, lcodes=lcodes,
+np.savez_compressed('/tmp/se/cache/samples.npz', kidx=kidx, kidx_x=kidx_x, fidx=fidx, onland=onland, wc=wc, dem=dem, bathy=bathy, E=E, N=N)
+pickle.dump(dict(cols=cols, rows=rows, R=R, E0=E0, N0=N0, width=width, height=height, MARGIN=MARGIN, kcodes=kcodes, lcodes=lcodes, kcodes_x=kcodes_x, lcodes_x=lcodes_x, names_x=names_x, lan_of_x=lan_of_x,
                  fnames=[n for n, _ in foreign], nsamp=len(offs), offs=offs), open('/tmp/se/cache/gridmeta.pkl', 'wb'))
 print('saved')

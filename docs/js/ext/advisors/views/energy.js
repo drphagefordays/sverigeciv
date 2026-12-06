@@ -1,4 +1,4 @@
-// Energy & Resources advisor: the mapped power sites and mines, plus SCB generation by type (Swedish build).
+// Energy & Resources advisor: the mapped power sites and mines, plus 2024 generation by type for each country (Eurostat).
 import { esc, fin } from "../core/util.js";
 import { fmtValue, mw, int, count3 } from "../core/fmt.js";
 import { barList, shareBar, stackedBars, sizeLegend } from "../core/charts.js";
@@ -8,10 +8,10 @@ import { frameBox, focusPoint } from "../core/frame.js";
 import { glyph } from "../../../ui/icon.js";
 
 const GROUPS = [
-  { id: "thermal", label: "Nuclear & CHP", types: ["nuclear", "chp", "coal_plant", "gas_plant", "geothermal"] },
+  { id: "thermal", label: "Nuclear & thermal", types: ["nuclear", "chp", "thermal", "coal_plant", "gas_plant", "geothermal"] },
   { id: "water", label: "Hydro", types: ["hydro", "pumped_storage"] },
   { id: "renew", label: "Wind, solar & batteries", types: ["wind", "solar", "battery"] },
-  { id: "mines", label: "Mines", types: ["coal_mine", "gold", "copper", "iron", "silver", "platinum", "molybdenum", "lead_zinc", "rare_earths", "uranium"] },
+  { id: "mines", label: "Mines", types: ["coal_mine", "gold", "copper", "iron", "silver", "platinum", "molybdenum", "lead_zinc", "rare_earths", "uranium", "nickel", "chromium", "lithium", "titanium"] },
   { id: "plays", label: "Oil & gas plays", types: ["oil", "gas"] },
 ];
 
@@ -39,9 +39,10 @@ export function mount(ctx) {
   const st = { on: new Set(types.map((t) => t.id)), min: 0, state: null };
   ctx.setShowResources(true);
 
-  // SCB electricity generation by län (states.json energy.generation_gwh): the real national mix, all plants.
-  // National totals (SCB withholds some län figures to protect single plants, so län sums would undercount).
-  const genTot = { ...(res.summary?.generation_gwh || {}) };
+  // Electricity generated in 2024 by every plant, by country (Eurostat nrg_bal_peh, resources.summary.generation_x).
+  const genX = res.summary?.generation_x || {};
+  const genTotal = Object.values(genX).reduce((a, g) => a + (g.total || 0), 0);
+  const CNAME = { SE: "Sweden", NO: "Norway", FI: "Finland", DK: "Denmark" };
   // --- headline -------------------------------------------------------------------------------------------------
   const totalMW = mwTypes.reduce((a, t) => a + (nat[t.id]?.value || 0), 0);
   const sites = mwTypes.reduce((a, t) => a + (nat[t.id]?.count || 0), 0);
@@ -49,15 +50,18 @@ export function mount(ctx) {
   top.innerHTML = tiles([
     { label: "Mapped power", value: mw(totalMW), sub: `${int(sites)} sites` },
     { label: "Mines", value: int(groups.find((g) => g.id === "mines")?.types.reduce((a, t) => a + (nat[t]?.count || 0), 0) || 0), sub: "above size thresholds" },
-    { label: "Electricity 2024", value: fin(genTot.total) ? `${(genTot.total / 1000).toFixed(0)} TWh` : "–", sub: "generated, all plants (SCB)" },
+    { label: "Electricity 2024", value: genTotal ? `${(genTotal / 1000).toFixed(0)} TWh` : "–", sub: "generated, all plants (Eurostat)" },
   ]) + `<p class="adv-callout">${esc(res.summary?.note || "Totals of the mapped sites only.")}</p>`;
 
-  // --- actual generation (SCB) ------------------------------------------------------------------------------------
-  if (fin(genTot.total)) {
-    const gBody = section(el, { title: "What Sweden generated", kicker: "SCB, 2024, every plant", note: "Electricity generated in 2024 by all plants, large and small (SCB TAB3451). Hydro and nuclear make most of it; wind has grown fastest. Combined heat and power runs mostly on biomass and waste." });
-    const GEN = [["hydro", "Hydro", "#3fa7d6"], ["nuclear_condensing", "Nuclear & condensing", "#e8d44d"], ["wind", "Wind", "#9fd8cb"], ["chp", "Combined heat & power", "#f08a24"], ["solar", "Solar", "#ffc93c"]];
-    shareBar(gBody, { parts: GEN.map(([k, l, c]) => ({ key: k, label: l, value: genTot[k] || 0, color: c, text: `${count3((genTot[k] || 0))} GWh` })) });
-    gBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Total ${count3(genTot.total)} GWh. "Nuclear & condensing" is SCB's combined line for nuclear and fossil condensing plants; nuclear is almost all of it. The parts sum to the total.</p>`);
+  // --- actual generation (Eurostat) ---------------------------------------------------------------------------------
+  if (genTotal) {
+    const gBody = section(el, { title: "What each country generated", kicker: "Eurostat, 2024, every plant", note: "Gross electricity generated in 2024 by all plants, large and small (Eurostat nrg_bal_peh). Norway runs almost entirely on hydro, Sweden and Finland on hydro, nuclear and wind, Denmark on wind and biomass." });
+    const GEN = [["hydro", "Hydro", "#3fa7d6"], ["nuclear", "Nuclear", "#e8d44d"], ["wind", "Wind", "#9fd8cb"], ["solar", "Solar", "#ffc93c"], ["bio", "Bioenergy", "#7fbf3f"], ["fossil", "Fossil & waste", "#9a8478"], ["other", "Other", "#777"]];
+    for (const [cc, g] of Object.entries(genX)) {
+      gBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">${esc(CNAME[cc] || cc)} <span class="sub">${count3(g.total)} GWh</span></h4>`);
+      shareBar(gBody, { parts: GEN.filter(([k]) => g[k] > 0).map(([k, l, c]) => ({ key: `${cc}_${k}`, label: l, value: g[k] || 0, color: c, text: `${count3(g[k] || 0)} GWh` })) });
+    }
+    gBody.insertAdjacentHTML("beforeend", `<p class="adv-note">${esc(res.summary?.generation_x_note || "")}</p>`);
   }
 
   // --- national mix ---------------------------------------------------------------------------------------------
@@ -127,13 +131,13 @@ export function mount(ctx) {
   const sizeSort = (r) => (isMW(r.type) && fin(r.value) ? r.value : null);
   const table = createTable(tBody, {
     caption: "Mapped resource sites",
-    search: "Search sites, län, operators",
+    search: "Search sites, region, operators",
     searchText: (r) => `${r.name} ${r.state || ""} ${r.detail || ""} ${typeById.get(r.type)?.name || ""}`,
     rank: true,
     columns: [
       { key: "name", label: "Site", align: "l", width: "minmax(0,1.7fr)", value: (r) => r.name, html: (r) => `<span class="ic">${glyph(typeById.get(r.type), 13)}</span>${esc(r.name)}` },
       { key: "type", label: "Type", align: "l", width: "minmax(0,1fr)", value: (r) => typeById.get(r.type)?.name, text: (r) => typeById.get(r.type)?.name.replace(/ \(shale play\)/, "") || r.type },
-      { key: "state", label: "Län", align: "l", width: "46px", value: (r) => r.state, text: (r) => r.state || "–" },
+      { key: "state", label: "Regions", align: "l", width: "46px", value: (r) => r.state, text: (r) => r.state || "–" },
       { key: "value", label: "Size", width: "minmax(0,.95fr)", value: sizeSort, text: (r) => sizeText(r), title: "Sort by capacity (MW; other units sort last)" },
     ],
     rows: [],
@@ -159,14 +163,14 @@ export function mount(ctx) {
   }
 
   // --- per state ------------------------------------------------------------------------------------------------
-  const sBody = section(el, { title: "Power by län", note: "Mapped capacity per län, by type. Click a län to filter everything to it; click it again to clear." });
+  const sBody = section(el, { title: "Power by region", note: "Mapped capacity per region, by type. Click a region to filter everything to it; click it again to clear." });
   const stateRows = states
     .map((s, i) => ({ key: s.abbr, label: s.name, idx: i, parts: s.energy?.by_type || {}, total: s.energy?.total || 0, text: mw(s.energy?.total) }))
     .filter((r) => r.total > 0)
     .sort((a, b) => b.total - a.total);
   const stacks = stackedBars(sBody, {
     rows: stateRows, keys: mwTypes.map((t) => ({ key: t.id, label: t.name, color: t.color })), fmt: (v) => mw(v),
-    ariaLabel: "Mapped power capacity by län",
+    ariaLabel: "Mapped power capacity by region",
     onHover: (x) => {
       if (!x) return link.hover(null);
       const sIdx = x.row.idx;
@@ -190,10 +194,11 @@ export function mount(ctx) {
       <p>${esc(ty.description)}</p><span class="src">Source: ${esc(src ? `${src.title} (${src.vintage || src.publisher})` : ty.source)}</span></div></div>`;
   }).join("")}`).join("");
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["wikidata_power", "vindbrukskollen", "scb_el", "sgu_mines"], [
-    "Only sites above each type's threshold are mapped (nuclear: all plants in service; hydro: 200 MW or more; wind: 100 MW or more built per hex; CHP and solar: kommuner above a generation threshold), so totals are <b>not</b> län or national capacity.",
-    "Capacity (MW) is what a plant can deliver, not what it produces: Sweden's 16 GW of wind generated about 40 TWh in 2024, less than its 7 GW of nuclear (about 49 TWh, SCB).",
-    "CHP and solar are SCB generation per kommun (GWh a year), drawn at the kommun's main town; mines are ore processed in 2025 (tonnes). These units cannot be added to MW.",
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["wikidata_power", "vindbrukskollen", "scb_el", "sgu_mines", "nordic_power", "nve", "energiavirasto", "ens", "gtk_mines", "eurostat_elec"], [
+    "Only sites above each type's threshold are mapped (nuclear: all plants in service; hydro: 200 MW or more; wind: 100 MW or more built per hex; thermal outside Sweden: 100 MW or more; CHP and solar, Sweden only: municipalities above a generation threshold), so totals are <b>not</b> regional or national capacity.",
+    "Capacity (MW) is what a plant can deliver, not what it produces: Sweden's 16 GW of wind generated about 41 TWh in 2024, less than its 7 GW of nuclear (about 51 TWh, Eurostat).",
+    "CHP and solar are Sweden only: SCB generation per kommun (GWh a year), drawn at the kommun's main town. Swedish mines are ore processed in 2025 (tonnes); Finnish and Norwegian mines are mapped without tonnage, which GTK and the Norwegian Directorate of Mining publish only as maps or totals. These units cannot be added to MW.",
+    "Plants outside Sweden come from NVE (Norway), Energiavirasto's power plant register (Finland) and Energistyrelsen's registers (Denmark). About 2.3 GW of Finnish wind could not be placed because the register names only the owner's address.",
     "Wind farms are summed per 10 km hex from Länsstyrelsernas Vindbrukskollen turbine register; offshore turbines are drawn on the nearest coast hex.",
   ]));
 
@@ -234,7 +239,7 @@ export function mount(ctx) {
     const sIdx = st.state ? stateIdx.get(st.state) : null;
     link.base({ dimOthers: true, states: sIdx != null ? new Set([sIdx]) : undefined });
     stateChip.innerHTML = st.state
-      ? `<span class="adv-fchip">Län: <b>${esc(states[sIdx]?.name || st.state)}</b> · ${int(vis.length)} sites<button type="button" data-clear-state aria-label="Clear the län filter">✕</button></span>`
+      ? `<span class="adv-fchip">Regions: <b>${esc(states[sIdx]?.name || st.state)}</b> · ${int(vis.length)} sites<button type="button" data-clear-state aria-label="Clear the region filter">✕</button></span>`
       : "";
     const r = (v) => 24 * Math.sqrt(v / vMax);
     legendBox.innerHTML = sizeLegend([250, 1000, 4000].filter((v) => v <= vMax * 1.2), r, (v) => `${int(v)} MW`, "Circle area = capacity");

@@ -8,9 +8,9 @@ export function compact(n) {
   return String(Math.round(n));
 }
 
-// Swedish kronor: "4.2B kr", "312K kr" (English UI, SEK amounts).
-export const money = (n) => (n == null ? "–" : compact(n) + " kr");
-export const dollars = (n) => (n == null ? "–" : Math.round(n).toLocaleString("en-US") + " kr");
+// Euros: "€4.2B", "€31,200" (Swedish, Norwegian and Danish amounts converted at 2024 average rates).
+export const money = (n) => (n == null ? "–" : (n < 0 ? "−€" + compact(-n) : "€" + compact(n)));
+export const dollars = (n) => (n == null ? "–" : (n < 0 ? "−€" : "€") + Math.round(Math.abs(n)).toLocaleString("en-US"));
 export const int = (n) => (n == null ? "–" : Math.round(n).toLocaleString("en-US"));
 export const pct = (x, d = 1) => (x == null ? "–" : (x * 100).toFixed(d) + "%");
 

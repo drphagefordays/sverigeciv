@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, countryRef, KIND, COUNTRY_NAME } from "./infoPanel.js";
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
@@ -9,7 +9,6 @@ import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPane
  */
 export function openStatePanel(idx, ctx) {
   const { w, nation } = ctx;
-  const n = nation.nation;
   const geo = w.raw.states[idx] || {};
   // states.json is in the same order as world.json states; fall back to matching by fips.
   let st = ctx.states?.[idx];
@@ -18,6 +17,8 @@ export function openStatePanel(idx, ctx) {
   const name = st.name || geo.name || "State";
   const abbr = st.abbr || geo.abbr || "";
   const count = ctx.states?.length || w.raw.states.length;
+  const cc = st.country || geo.country || "SE";
+  const n = countryRef(nation, cc);
 
   const cities = (ctx.cities || []).filter((c) => (c.states || []).includes(abbr)).slice(0, 8);
   const cityRows = cities.length
@@ -29,23 +30,24 @@ export function openStatePanel(idx, ctx) {
             <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`;
         })
         .join("")}</div>`
-    : `<p class="muted">No kommuner in this län's data.</p>`;
+    : `<p class="muted">No municipalities in this region's data.</p>`;
 
   const hasEcon = st.population != null || st.yields;
   showPanel({
     kind: "state",
+    kindLabel: `${KIND[cc]?.state || "Region"} · ${COUNTRY_NAME[cc] || cc}`,
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
-    sub: `${esc(abbr)}${geo.fips ? ` · FIPS ${esc(geo.fips)}` : ""}`,
+    sub: `${esc(st.full || name)} · ${esc(st.iso || abbr)}`,
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
-      st.yields && { title: "Yields · rank among län", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
-      hasEcon && { title: "Amenities &amp; Housing", html: amenities(st, n) + gdpRow(st) },
+      st.yields && { title: "Yields · rank among the Nordic regions", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
+      hasEcon && { title: cc === "SE" ? "Income &amp; Housing" : "Economy", html: amenities(st, n, cc) + gdpRow(st) },
       st.jobs && { title: "Top industries · where people work", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
-      !hasEcon && { title: "Data", html: `<p class="muted">Län statistics are not in this data build (län.json is missing).</p>` },
+      !hasEcon && { title: "Data", html: `<p class="muted">Regional statistics are not in this data build.</p>` },
     ],
-    foot: `Source: ${esc(nation.vintage)}${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}. Ranks are among the ${count} län (1 = largest).`,
+    foot: `Source: ${esc(nation.vintage)}${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}. Ranks are among the ${count} regions of the four countries (1 = largest). Money in euros at 2024 average rates.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

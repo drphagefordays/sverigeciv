@@ -1,0 +1,19 @@
+# country|name|short|students|year|source|lon|lat   (students: NO SSB 08585 autumn 2025; FI StatFin 136d 2025; DK DST INST20 1 Oct 2025; coordinates Wikidata P625, USN = P159 headquarters)
+NO|Norwegian University of Science and Technology|NTNU|42873|2025|SSB 08585|10.4025|63.4194
+NO|University of Oslo|UiO|26927|2025|SSB 08585|10.7221|59.9399
+NO|Oslo Metropolitan University|OsloMet|23635|2025|SSB 08585|10.7334|59.9219
+NO|University of Bergen|UiB|19783|2025|SSB 08585|5.3229|60.3881
+NO|University of South-Eastern Norway|USN|18380|2025|SSB 08585|10.4834|59.4172
+NO|UiT The Arctic University of Norway|UiT|16259|2025|SSB 08585|18.9731|69.6805
+FI|University of Helsinki|Helsinki|32704|2025|StatFin 136d|24.9500|60.1694
+FI|Tampere University|Tampere|23555|2025|StatFin 136d|23.7781|61.4942
+FI|Aalto University|Aalto|21618|2025|StatFin 136d|24.8286|60.1861
+FI|University of Turku|Turku|18477|2025|StatFin 136d|22.2847|60.4542
+FI|University of Eastern Finland|UEF|17603|2025|StatFin 136d|27.6783|62.8925
+FI|University of Jyväskylä|Jyväskylä|15179|2025|StatFin 136d|25.7327|62.2363
+DK|University of Copenhagen|KU|36267|2025|DST INST20|12.5725|55.6797
+DK|Aarhus University|AU|32493|2025|DST INST20|10.2011|56.1706
+DK|University of Southern Denmark|SDU|20129|2025|DST INST20|10.4281|55.3686
+DK|Aalborg University|AAU|17657|2025|DST INST20|9.9850|57.0150
+DK|Copenhagen Business School|CBS|15297|2025|DST INST20|12.5297|55.6816
+DK|Technical University of Denmark|DTU|13671|2025|DST INST20|12.5234|55.7862

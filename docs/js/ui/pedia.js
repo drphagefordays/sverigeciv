@@ -24,41 +24,51 @@ export function initPedia(data) {
   const pages = {
     "About this map": () => `
       ${h2("pedia", "📖", "About this map")}
-      <p>This is the real Sweden, drawn like a strategy game. Nothing is invented: every tile, city and
-      number comes from public data, listed under <i>Sources</i>.</p>
+      <p>This is the real Norden (Sweden, Norway, Finland and Denmark), drawn like a strategy game. Nothing is invented: every tile,
+      city and number comes from public data, listed under <i>Sources</i>. Where a measure exists for Sweden but not for the others,
+      the panel or lens says so.</p>
       <h4>How it's built</h4>
-      <p>Sweden is projected in SWEREF 99 TM (the national grid, EPSG:3006) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
-      pointy-top hexes, each ${data.world.grid.radius * 2} km corner to corner. Each hex belongs to the län and kommun under its centre.
-      Terrain comes from Copernicus 30 m elevation samples inside each hex and ESA WorldCover land cover.</p>
-      <p><b>Cities</b> are Sweden's 290 kommuner, each drawn at its largest tätort (SCB's urban areas). A kommun's numbers cover the
-      whole kommun, countryside included: Sweden has no layer between kommun and län like American metro areas, so the kommun is the city.</p>
-      <h4>Swedish words on the map</h4>
-      <p><b>Län</b>: the 21 counties (regions). <b>Kommun</b> (plural kommuner): the 290 municipalities, which run schools,
-      elder care and planning and set their own income tax. <b>Tätort</b>: a built-up area of 200+ people. <b>Stuga / fritidshus</b>: a holiday cottage.
-      <b>Svenska kyrkan</b>: the Church of Sweden. <b>Riksdag</b>: the parliament; the Election lenses show the September 2026 Riksdag vote.</p>
-      <p>This map adapts <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> (MIT licence) to Sweden:
-      the code is the original's, the data and its processing are new.</p>
+      <p>The four countries are projected in SWEREF 99 TM (Sweden's national grid, EPSG:3006, which keeps Norden's shapes close
+      to true) and cut into ${data.world.grid.cols}×${data.world.grid.rows} pointy-top hexes, each ${data.world.grid.radius * 2} km corner to corner.
+      Each hex belongs to the region and municipality under its centre. Terrain comes from Copernicus 30 m elevation samples inside each hex
+      and ESA WorldCover land cover. Svalbard, Jan Mayen, the Faroe Islands and Greenland are not drawn.</p>
+      <p><b>Cities</b> are the ${(data.cities?.length || 1053).toLocaleString("en")} municipalities (290 kommuner in Sweden, 357 kommuner in Norway, 308 kunnat in Finland
+      and 98 kommuner in Denmark), each drawn at its largest built-up area. A municipality's numbers cover the whole municipality, countryside
+      included: none of the four countries has an official layer between municipality and region like American metro areas, so the municipality is the city.</p>
+      <h4>Nordic words on the map</h4>
+      <p><b>Län</b> (Sweden, 21), <b>fylke</b> (Norway, 15), <b>maakunta / landskap</b> (Finland, 19) and <b>region</b> (Denmark, 5): the regions.
+      <b>Kommun / kommune / kunta</b>: the municipalities, which run schools, elder care and planning and, in Sweden, Finland and Denmark, set
+      their own income tax. <b>Tätort / tettsted / taajama / byområde</b>: a built-up area of 200+ people. <b>Folkekirke, Svenska kyrkan,
+      Den norske kirke, evankelis-luterilainen kirkko</b>: the Lutheran folk churches. <b>Riksdag, Storting, Eduskunta, Folketing</b>: the parliaments;
+      the election lenses show each country's latest vote.</p>
+      <p>This map adapts <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> by Andrej Karpathy (MIT licence) to the Nordic countries:
+      the code is the original's, the data and its processing are new. Money is in euros at Eurostat's 2024 average exchange rates
+      (not adjusted for price levels, which run highest in Denmark and Norway).</p>
       <h4>Controls</h4>
-      <p>Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a city or a län to open it ·
+      <p>Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a city or a region to open it ·
       / or ⌘K to search · L to cycle lenses · R to show or hide resources · ? for all shortcuts · Esc to close.</p>
       <p>The address bar always holds a link to what you're looking at (lens, selection and view); use <i>Share</i> to copy it
       or to download a picture.</p>`,
     Yields: () => `
       ${h2("y-production", "⚙️", "Yields")}
-      <p>Civilization's yields mapped onto real measures. Job-based yields count <i>residents</i> employed in an industry
-      (SCB's register-based labour statistics, where workers live). <b>Gold is GDP</b> in kronor: SCB's regional accounts, counted where the work is done.</p>
+      <p>Civilization's yields mapped onto real measures. Job-based yields count <i>residents</i> employed in an industry, where workers live
+      (SCB BAS, SSB 07984, StatFin 115i, DST RAS301). <b>Gold is GDP</b> in euros from regional accounts, counted where the work is done:
+      SCB by kommun, Eurostat NUTS 3 for Finland and Denmark, SSB mainland value added for Norway (outside Sweden shared among municipalities by jobs).</p>
       <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.label)}${y.key === "gold" ? " (GDP)" : ""}</b><br>${esc(y.description)}</td></tr>`).join("")}</table>
       <h4>Housing &amp; work</h4>
-      <p>Unemployment = unemployed ÷ labour force aged 16–65 (SCB). House prices are the mean price of houses (småhus) sold in 2025;
-      rents are the median annual rent per m² in rental flats. Income is median earned income per adult, not per household.</p>`,
-    Län: () => `
-      ${h2("terrain", "🗺️", "Län")}
-      <p>Click any land hex without a city to open its län. A län's numbers are the län totals and medians from the
-      same tables as the cities (${esc(data.nation.vintage)}${data.nation.gdp_vintage ? `; GDP from ${esc(data.nation.gdp_vintage)}` : ""}),
-      not the sum of its cities, so rural areas count too.</p>
-      <p><b>Ranks</b> ("#3 of 21") compare the 21 län; 1 is the largest.</p>
-      <p>Gotland is both a län and a single kommun.</p>
-      ${data.states ? "" : `<p class="muted">This data build has no län.json, so län panels show names and cities only.</p>`}`,
+      <p>Income is median disposable income per consumption unit (EU scale) from each statistics office. Unemployment follows each
+      country's own definition, so compare places within a country: Sweden 16–65 (SCB), Norway registered (SSB), Finland register-based
+      (Statistics Finland), Denmark gross unemployment (Statistics Denmark). House prices (småhus sold in 2025) and rents per m² are Sweden only.</p>`,
+    Regions: () => `
+      ${h2("terrain", "🗺️", "Regions")}
+      <p>Click any land hex without a city to open its region: a Swedish län, Norwegian fylke, Finnish maakunta or Danish region.
+      A region's numbers are its own totals from the same statistics offices (${esc(data.nation.vintage)}${data.nation.gdp_vintage ? `; GDP from ${esc(data.nation.gdp_vintage)}` : ""}),
+      covering every municipality in it, so rural areas count too. Swedish län figures are SCB's own län tables; elsewhere population,
+      jobs and GDP are summed over the region's municipalities, and unemployment and income are the offices' regional figures where they
+      publish one (Norway: SSB; Finland: Statistics Finland; Denmark publishes unemployment by region but no regional income median).</p>
+      <p><b>Ranks</b> compare the regions of all four countries; 1 is the largest.</p>
+      <p>Gotland and Åland are each a region with one main town; Bornholm is a single municipality inside Region Hovedstaden.</p>
+      ${data.states ? "" : `<p class="muted">This data build has no states.json, so region panels show names and cities only.</p>`}`,
     Terrain: () => {
       const t = data.w?.tables || resolveTables(data.world.tables);
       const hasCover = Array.isArray(data.world.cover);
@@ -81,15 +91,16 @@ export function initPedia(data) {
       <h4>${icon("r-hydro", "💧", { size: 16 })} Water</h4>
       <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
       <h4>Beyond the borders</h4>
-      <p class="muted">Foreign land (Norway, Finland, Denmark and the Baltic coast) is drawn under a light fog:
+      <p class="muted">Land beyond the four countries (Russia, the Baltic coast, Germany) is drawn under a light fog:
       it is shown for context and not mapped in detail.</p>`;
     },
     Lenses: () => `
       ${h2("layers", "▤", "Lenses")}
-      <p>Lenses recolour the map by one measure, built from kommun data (${esc(data.lenses.vintage)}). Each hex is sampled
-      at 7 points. A kommun covering some of them is assumed to cover that share of the hex. Small dense kommuner that no
-      sample hits (Sundbyberg, Solna) are added to the hex containing their centre. Values are averaged over the kommuner in a hex,
-      weighted by SCB's 1 km population grid.</p>
+      <p>Lenses recolour the map by one measure, built from municipal data (${esc(data.lenses.vintage)}). Each hex is sampled
+      at 7 points. A municipality covering some of them is assumed to cover that share of the hex. Small dense municipalities that no
+      sample hits (Sundbyberg, Frederiksberg) are added to the hex containing their centre. Values are averaged over the municipalities in a hex,
+      weighted by population: SCB's 1 km grid in Sweden, Meta/CIESIN's High Resolution Settlement Layer scaled to official totals elsewhere.
+      A lens with Sweden-only data leaves the other countries blank; its description says so.</p>
       <p>The legend shows how many hexes fall at each value. Hover or drag on it to show only that range on the map.</p>
       ${(data.lenses.groups || [{ id: null, name: "" }]).map((g) => {
         const ls = data.lenses.lenses.filter((l) => !g.id || l.group === g.id);
@@ -109,7 +120,7 @@ export function initPedia(data) {
       const cats = [...new Set(r.types.map((t) => t.category || "other"))];
       return `
       ${h2("resources", "⛏️", "Resources")}
-      <p>Resources mark Sweden's biggest power plants, wind farms and mines on the tiles where they are.
+      <p>Resources mark Norden's biggest power plants, wind farms and mines on the tiles where they are.
       Only meaningful sites are shown: each type's threshold is in its description. When zoomed out, a hex shows its
       highest-ranked resource; zoom in to see more. Press <b>R</b> to show or hide them.</p>
       ${cats.map((c) => `<h4>${esc(CATEGORY[c] || c)}</h4><table class="res-table">

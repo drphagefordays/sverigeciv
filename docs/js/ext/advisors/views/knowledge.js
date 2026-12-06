@@ -27,8 +27,8 @@ export function mount(ctx) {
 
   el.insertAdjacentHTML("beforeend", tiles([
     { label: "Science workers", value: count3(usSci), sub: `${pct(usShare)} of the employed`, color: sci?.color },
-    { label: "Degree holders", value: pct(wavg("bachelors")), sub: "adults 25+, BA or higher" },
-    { label: "Broadband", value: pct(wavg("broadband")), sub: "of homes subscribe" },
+    { label: "Degree holders", value: pct(wavg("bachelors")), sub: "adults with a degree (definitions differ)" },
+    { label: "Broadband", value: pct(wavg("gigabit")), sub: "Sweden: 1 Gbit/s available" },
   ]));
 
   // --- the map: degrees by default (the scatter's x axis), or the Science yield's share by metro ----------------
@@ -46,7 +46,7 @@ export function mount(ctx) {
   });
 
   // --- science yield --------------------------------------------------------------------------------------------
-  const sBody = section(el, { title: "The Science yield", note: `${esc(sci?.description || "Workers in professional, scientific & technical services and information.")} Kommuner of ${count3(METRO_MIN)}+ people for the share ranking.` });
+  const sBody = section(el, { title: "The Science yield", note: `${esc(sci?.description || "Workers in professional, scientific & technical services and information.")} Municipalities of ${count3(METRO_MIN)}+ people for the share ranking.` });
   const sHost = document.createElement("div");
   let mode = "share";
   segmented(sBody, { label: "Rank by", value: mode, options: [{ value: "share", label: "Share of jobs" }, { value: "abs", label: "Most workers" }], onChange: (v) => { mode = v; drawSci(); } });
@@ -63,7 +63,7 @@ export function mount(ctx) {
     const list = mode === "abs" ? topBy(metros.rows, (r) => r.v.y_science, { n: 12 }) : topBy(metros.rows, share, { n: 12, min: METRO_MIN });
     barList(sHost, {
       rank: true, ariaLabel: "Science leaders",
-      rows: list.map((x) => ({ key: x.r.key, label: x.r.name, sub: mode === "abs" ? pct(share(x.r)) : `×${(share(x.r) / usShare).toFixed(2)} Sweden`, value: x.v, text: mode === "abs" ? count3(x.v) : pct(x.v), color: sci?.color, row: x.r })),
+      rows: list.map((x) => ({ key: x.r.key, label: x.r.name, sub: mode === "abs" ? pct(share(x.r)) : `×${(share(x.r) / usShare).toFixed(2)} Norden`, value: x.v, text: mode === "abs" ? count3(x.v) : pct(x.v), color: sci?.color, row: x.r })),
       onHover: (r) => link.hover(r ? rowsHighlight(metros, [r.row]) : null),
       onClick: (r) => metros.focus(r.row),
     });
@@ -71,26 +71,26 @@ export function mount(ctx) {
   drawSci();
 
   if (!counties) {
-    el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">kommuner.json is not built, so the kommun charts are missing.</p>`);
+    el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">kommuner.json is not built, so the municipality charts are missing.</p>`);
     el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["scb"], []));
     return {};
   }
 
   // --- degrees vs income ----------------------------------------------------------------------------------------
-  const dBody = section(el, { title: "Degrees and income", note: "Share of adults aged 25–64 with three or more years of post-secondary education against median earned income per adult; colour = gigabit broadband. Drag to select; hover the map to find a place." });
+  const dBody = section(el, { title: "Degrees and income", note: "Share of adults with a degree against median disposable income per consumption unit (euros); colour = gigabit broadband (Sweden only, others grey). Degree definitions differ: Sweden counts 3+ years of post-secondary study at 25–64, Finland bachelor or higher at 25–64, Denmark medium-cycle or higher at 25–64, Norway any university or college education at 16+. Drag to select; hover the map to find a place." });
   const dCtl = document.createElement("div");
   dCtl.className = "adv-row";
   dBody.appendChild(dCtl);
   let level = "counties";
-  segmented(dCtl, { label: "Places", value: level, options: [{ value: "counties", label: "Kommuner" }, { value: "metros", label: "Kommuner" }], onChange: (v) => { level = v; drawDeg(); } });
+  segmented(dCtl, { label: "Places", value: level, options: [{ value: "counties", label: "Municipalities" }, { value: "metros", label: "Municipality banners" }], onChange: (v) => { level = v; drawDeg(); } });
   const lv = () => data.levels[level];
-  const inc = (r) => (level === "counties" ? r.v.income : r.v.median_income);
-  const bbDom = robustDomain(counties.rows.map((r) => r.v.broadband), 0.02) || [0.7, 0.95];
+  const inc = (r) => (level === "counties" ? r.v.eq_income : r.v.median_income);
+  const bbDom = robustDomain(counties.rows.map((r) => r.v.gigabit), 0.02) || [0.7, 0.95];
   const bbColor = colorScale({ type: "seq", domain: bbDom, ramp: RAMPS.seq });
   const scatter = createScatter(dBody, {
     height: 300, points: [],
     x: { label: "Adults with a degree", fmt: (v) => fmtShort("pct", v) },
-    y: { label: "Median earned income per adult", fmt: money, log: true },
+    y: { label: "Median disposable income per consumption unit", fmt: money, log: true },
     size: { label: "Population", fmt: count3, max: 14, min: 1.4 },
     color: (c) => bbColor(c), colorLabel: "Broadband", colorFmt: (v) => pct(v),
     onHover: (p) => link.hover(p ? rowsHighlight(lv(), [p.row]) : null),
@@ -101,7 +101,7 @@ export function mount(ctx) {
       selInfo.innerHTML = sel.length ? `<b>${int(sel.length)}</b> ${level} · ${count3(sel.reduce((a, r) => a + (r.v.population || 0), 0))} people ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>` : "";
     },
   });
-  dBody.insertAdjacentHTML("beforeend", rampLegend({ ramp: RAMPS.seq, domain: bbDom, fmt: (v) => fmtShort("pct", v), label: "Households with broadband" }));
+  dBody.insertAdjacentHTML("beforeend", rampLegend({ ramp: RAMPS.seq, domain: bbDom, fmt: (v) => fmtShort("pct", v), label: "Gigabit available (Sweden)" }));
   const selInfo = document.createElement("div");
   selInfo.className = "adv-brushinfo";
   dBody.appendChild(selInfo);
@@ -111,42 +111,42 @@ export function mount(ctx) {
     clearSel();
     const rows = lv().rows;
     scatter.update({
-      points: rows.map((r) => ({ key: r.key, x: r.v.bachelors, y: inc(r), s: r.v.population, c: r.v.broadband, label: r.name, sub: r.sub, row: r })),
+      points: rows.map((r) => ({ key: r.key, x: r.v.bachelors, y: inc(r), s: r.v.population, c: r.v.gigabit, label: r.name, sub: r.sub, row: r })),
       labels: topBy(rows, (r) => r.v.population, { n: 6 }).map((x) => x.r.key),
     });
   }
   drawDeg();
 
   // --- broadband ------------------------------------------------------------------------------------------------
-  const bBody = section(el, { title: "Who is offline", note: "Kommuner by the share of households and workplaces with access to at least 1 Gbit/s broadband (PTS broadband mapping, via Kolada). Hover a bar to outline those kommuner." });
+  const bBody = section(el, { title: "Who is offline (Sweden)", note: "Sweden only: the national broadband maps of Norway (Nkom), Finland (Traficom) and Denmark (Bredbåndskortlægning) use other speed tiers and are not on this map yet. Municipalities by the share of households and workplaces with access to at least 1 Gbit/s broadband (PTS broadband mapping, via Kolada). Hover a bar to outline those municipalities." });
   const bHost = document.createElement("div");
   bBody.appendChild(bHost);
   const bbHist = histogram(bHost, {
-    values: counties.rows.map((r) => ({ key: r.key, v: r.v.broadband })), bins: 30, domain: [0.5, 1], height: 120,
-    fmt: (v) => fmtShort("pct", v), unitLabel: "counties", label: "Histogram of kommun broadband shares",
+    values: counties.rows.map((r) => ({ key: r.key, v: r.v.gigabit })), bins: 30, domain: [0.5, 1], height: 120,
+    fmt: (v) => fmtShort("pct", v), unitLabel: "municipalities", label: "Histogram of municipality broadband shares",
     colorOf: (_, t) => colorScale({ type: "seq", domain: [0, 1], ramp: RAMPS.seq })(t),
     onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
   });
   createTable(bBody, {
-    caption: "Kommun broadband", rank: true, maxHeight: 240, search: "Search kommuner",
-    rows: counties.rows.filter((r) => fin(r.v.broadband)),
+    caption: "Municipality broadband", rank: true, maxHeight: 240, search: "Search municipalities",
+    rows: counties.rows.filter((r) => fin(r.v.gigabit)),
     columns: [
-      { key: "name", label: "Kommun", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+      { key: "name", label: "Municipality", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
       { key: "population", label: "People", value: (r) => r.v.population, text: (r) => count3(r.v.population) },
-      { key: "broadband", label: "Broadband", value: (r) => r.v.broadband, text: (r) => pct(r.v.broadband), bar: { max: 1, color: "rgba(74,134,214,.4)" } },
+      { key: "gigabit", label: "Gigabit", value: (r) => r.v.gigabit, text: (r) => pct(r.v.gigabit), bar: { max: 1, color: "rgba(74,134,214,.4)" } },
       { key: "bachelors", label: "Degrees", value: (r) => r.v.bachelors, text: (r) => pct(r.v.bachelors) },
     ],
-    sort: { key: "broadband", dir: "asc" },
+    sort: { key: "gigabit", dir: "asc" },
     onHover: (r) => link.hover(r ? rowsHighlight(counties, [r]) : null),
     onClick: (r) => counties.focus(r),
   });
 
   el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["scb", "kolada"], [
-    "Science workers are employed residents in information & communication and professional, scientific, technical, administrative & support services (SCB BAS), counted where they live, by whole industries (a law firm's receptionist counts; a hospital's researcher does not).",
-    `Degrees and broadband are ${esc(data.countyVintage)} kommun figures; kommun values here are population-weighted roll-ups of their kommuner.`,
+    "Science workers are employed residents in information & communication and professional, scientific, technical, administrative & support services (SCB BAS, SSB 07984, StatFin 115i, DST RAS301), counted where they live, by whole industries (a law firm's receptionist counts; a hospital's researcher does not).",
+    "Degrees are 2024–2025 figures from each statistics office and differ in definition (see the Degrees lens); broadband is Sweden only (PTS, 2024). Region values are population-weighted roll-ups of their municipalities.",
     
     "Gigabit broadband measures availability (a fibre or cable connection could be ordered), not subscriptions or speed actually bought.",
-    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest kommuner are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
+    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest municipalities are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
   ]));
 
   return {

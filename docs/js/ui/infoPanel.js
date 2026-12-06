@@ -12,6 +12,20 @@ export const DISTRICT_ICON = {
 
 const panelEl = () => document.getElementById("city-panel");
 
+export const COUNTRY_NAME = { SE: "Sweden", NO: "Norway", FI: "Finland", DK: "Denmark" };
+export const KIND = {
+  SE: { state: "Län", city: "Kommun" }, NO: { state: "Fylke", city: "Kommune" },
+  FI: { state: "Maakunta", city: "Kunta" }, DK: { state: "Region", city: "Kommune" },
+};
+const POP_SOURCE = { SE: "SCB population register", NO: "SSB population register", FI: "Statistics Finland", DK: "Statistics Denmark" };
+// National reference figures for comparisons: the item's own country (nation.countries), falling back to Norden.
+export function countryRef(nation, cc) {
+  const c = nation.countries?.[cc || "SE"];
+  if (!c) return nation.nation;
+  const se = cc === "SE" || !cc ? { home_value: nation.nation.home_value, rent_m2: nation.nation.rent_m2 } : {};
+  return { ...c, ...se, jobs: nation.nation.jobs, employed: nation.nation.employed };
+}
+
 // Yield tiles; `ranks` (optional) adds "#3 of 49" under each.
 export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
   return nation.yields
@@ -23,31 +37,34 @@ export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
         <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
         <div class="val" style="color:${esc(y.color)}">${yieldValue(y, v)}</div>
         <div class="lbl">${esc(label)}</div>
-        ${r ? `<div class="rank" title="Rank among the ${rankOf} mapped län (1 = largest)">#${r} of ${rankOf}</div>` : ""}</div>`;
+        ${r ? `<div class="rank" title="Rank among the ${rankOf} mapped regions (1 = largest)">#${r} of ${rankOf}</div>` : ""}</div>`;
     })
     .join("");
 }
 
 // One "value ▲ US value" row. higherIsGood: true / false / null (neutral).
-export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
+export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood, tag = "SE") {
   let cmp = "";
   if (v != null && nv != null && nv !== 0) {
     const ratio = v / nv;
     const cls = Math.abs(ratio - 1) < 0.03 || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
     // Within 3% of the U.S. value reads as level: no arrow, no colour (the colour uses the same band).
     const arrow = Math.abs(ratio - 1) < 0.03 ? "≈" : ratio > 1 ? "▲" : "▼";
-    cmp = `<span class="cmp ${cls}">${arrow} SE ${fmt(nv)}</span>`;
+    cmp = `<span class="cmp ${cls}" title="${esc(COUNTRY_NAME[tag] || tag)}: ${fmt(nv)}">${arrow} ${esc(tag)} ${fmt(nv)}</span>`;
   }
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }
 
-export function amenities(o, n) {
+export function amenities(o, n, tag = "SE") {
+  const se = (o.country || "SE") === "SE";
+  const incLabel = `Income per consumption unit${o.eq_income_est ? " (est.)" : ""}`;
   return `
-    ${statRow("unemployment", "😐", "Unemployment", o.unemployment, n.unemployment, (x) => pct(x), false)}
-    ${statRow("l-income", "💵", "Median earned income", o.median_income, n.median_income, money, true)}
-    ${statRow("l-home", "🏠", "House price (mean sale)", o.home_value, n.home_value, money, null)}
-    ${statRow("l-homeownership", "🔑", "Rent per m² / year", o.rent_m2, n.rent_m2, dollars, false)}
-    ${statRow(null, "⚖️", "House price ÷ income", o.home_value && o.median_income ? o.home_value / o.median_income : null, n.home_value / n.median_income, (x) => `×${x.toFixed(1)}`, false)}`;
+    ${statRow("unemployment", "😐", "Unemployment", o.unemployment, n.unemployment, (x) => pct(x), false, tag)}
+    ${statRow("l-income", "💵", incLabel, o.median_income, n.median_income, money, true, tag)}
+    ${o.gini != null ? statRow("l-poverty", "⚖️", "Gini (inequality)", o.gini, n.gini, (x) => x.toFixed(3), false, tag) : ""}
+    ${o.poverty != null ? statRow("l-poverty", "📉", "Below 60% of median", o.poverty, n.poverty, (x) => pct(x), false, tag) : ""}
+    ${se ? statRow("l-home", "🏠", "House price (mean sale)", o.home_value, n.home_value, money, null, tag) : ""}
+    ${se ? statRow("l-homeownership", "🔑", "Rent per m² / year", o.rent_m2, n.rent_m2, dollars, false, tag) : ""}`;
 }
 
 // Workforce by industry with location quotients vs. the nation ("specialisation"). limit = max rows (0 = all).
@@ -66,7 +83,7 @@ export function industries(o, nation, limit = 0) {
       const share = v / total;
       const nShare = (n.jobs?.[k] || 0) / nTotal;
       const lq = nShare > 0 ? share / nShare : 1;
-      const tip = `Share of jobs is ${lq.toFixed(1)}× the national share`;
+      const tip = `Share of jobs is ${lq.toFixed(1)}× the Nordic share`;
       const badge = lq >= 1.3 ? `<span class="lq hi" title="${tip}">×${lq.toFixed(1)}</span>`
         : lq <= 0.6 ? `<span class="lq lo" title="${tip}">×${lq.toFixed(1)}</span>` : "";
       return `<div class="ind"><span aria-hidden="true">${icon(`i-${k}`, DISTRICT_ICON[k] || "•")}</span>
@@ -89,8 +106,9 @@ export function growthSpan(o, n = null) {
   const yrs = Array.isArray(o.growth_years) && o.growth_years.length === 2 ? o.growth_years : null;
   const p = (g) => `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(1)}%`;
   const period = yrs ? `${yrs[0]}–${yrs[1]}` : "the last few years";
-  const us = Number.isFinite(n?.growth) ? ` (Sweden ${p(n.growth)})` : "";
-  const tip = `Population change ${period}, SCB population register: ${p(o.growth)}${us}`;
+  const cc = o.country || "SE";
+  const us = Number.isFinite(n?.growth) ? ` (${n.name || COUNTRY_NAME[cc]} ${p(n.growth)})` : "";
+  const tip = `Population change ${period}, ${POP_SOURCE[cc] || "population registers"}: ${p(o.growth)}${us}`;
   const cls = o.growth >= 0 ? "good" : "bad";
   return ` · <span class="growth ${cls}" title="${esc(tip)}">${o.growth >= 0 ? "▲" : "▼"} ${Math.abs(o.growth * 100).toFixed(1)}%${
     yrs ? ` <span class="since">since ${yrs[0]}</span>` : ""}</span>`;
@@ -106,13 +124,14 @@ export const popLine = (o, extra = "") =>
 export function showPanel(spec) {
   const panel = panelEl();
   panel.dataset.kind = spec.kind;
-  panel.setAttribute("aria-label", `${spec.kind === "state" ? "Län" : "Kommun"}: ${spec.title}`);
+  const kindLabel = spec.kindLabel || (spec.kind === "state" ? "Region" : "Municipality");
+  panel.setAttribute("aria-label", `${kindLabel}: ${spec.title}`);
   panel.innerHTML = `
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="cp-head">
       <div class="stripe" style="background:${spec.stripe}"></div>
       <button class="icon-btn cp-close" aria-label="Close panel (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 13 })}</button>
-      <div class="cp-kind">${spec.kind === "state" ? "Län" : "Kommun"}</div>
+      <div class="cp-kind">${esc(kindLabel)}</div>
       <h2 class="cp-name">${spec.titleHtml ?? esc(spec.title)}</h2>
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
       ${spec.headExtra || ""}

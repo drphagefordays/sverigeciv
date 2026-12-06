@@ -57,7 +57,7 @@ export async function install(app) {
     b.type = "button";
     b.className = "cv-open";
     b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("layers", "▦", { size: 15 })}</span><span>Open City View</span><span class="cv-open-go" aria-hidden="true">›</span>`;
-    b.title = `Open ${city.name} in the City View: its kommun on the map, citizens, economy, workforce, resources and peers`;
+    b.title = `Open ${city.name} in the City View: its municipality on the map, citizens, economy, workforce, resources and peers`;
     b.onclick = () => openCityView(city);
     head.appendChild(b);
     addDistrictsLink(panel, city);
@@ -70,7 +70,9 @@ export async function install(app) {
     if (!sec || sec.querySelector(".cv-plink")) return;
     const p = document.createElement("p");
     p.className = "cv-plink";
-    p.innerHTML = `These are residents' industries (SCB). The kommun's specialised districts, from occupations counted at workplaces, are in the City View. <button type="button">Districts ›</button>`;
+    const cc = city.country || "SE";
+    p.innerHTML = cc === "SE" ? `These are residents' industries (SCB). The kommun's specialised districts, from occupations counted at workplaces, are in the City View. <button type="button">Districts ›</button>`
+      : `These are residents' industries (${{ NO: "SSB", FI: "Statistics Finland", DK: "Statistics Denmark" }[cc] || ""}). The City View turns the sections that stand out against the national mix into districts. <button type="button">Districts ›</button>`;
     p.querySelector("button").onclick = () => openCityView(city, { section: "districts" });
     sec.appendChild(p);
   }
@@ -210,15 +212,15 @@ export async function install(app) {
     }
     const col = `rgb(${m.stateRGB.map((v) => v | 0).join(",")})`;
     const n = m.footprint.length;
-    cv.legend.setAttribute("aria-label", `${m.city.name} kommun on the map`);
+    cv.legend.setAttribute("aria-label", `${m.city.name} ${m.city.country && m.city.country !== "SE" ? "municipality" : "kommun"} on the map`);
     cv.legend.innerHTML = `
       <div class="cv-ml-t"><i class="cv-ml-sw" style="--sc:${col}"></i><b title="${esc(m.city.full || m.city.name)}">${esc(m.city.name)}</b><span class="cv-ml-k">· ${n} hex${n === 1 ? "" : "es"}</span><button type="button" class="cv-ml-i" aria-controls="cv-ml-body" title="Map key">i</button></div>
       <div class="cv-ml-sch">${icon("layers", "▦", { size: 11 })}District positions are schematic</div>
       <div class="cv-ml-body" id="cv-ml-body">
         <div class="cv-ml-r"><span class="cv-ml-pill">${icon("pop", "👥", { size: 11 })}≈</span>residents per hex <small>(density × area)</small></div>
         <div class="cv-ml-r"><span class="cv-ml-pill">${icon("l-developed", "▦", { size: 11 })}%</span>main land use</div>
-        <div class="cv-ml-r"><span class="cv-ml-hex" aria-hidden="true"></span>districts: real specialisations <small>(SCB occupations)</small></div>
-        <p class="cv-ml-n">The districts are real (industries with a high share of the kommun's jobs), but their positions are schematic: they are not where the jobs are.</p>
+        <div class="cv-ml-r"><span class="cv-ml-hex" aria-hidden="true"></span>districts: real specialisations <small>(${m.city.country && m.city.country !== "SE" ? "industry sections" : "SCB occupations"})</small></div>
+        <p class="cv-ml-n">The districts are real (industries with a high share of the municipality's jobs), but their positions are schematic: they are not where the jobs are.</p>
       </div>`;
     setLegendOpen(legendOpen ?? false);
   }

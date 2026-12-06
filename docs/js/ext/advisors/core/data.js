@@ -14,7 +14,7 @@ const COUNTY_LENS = {
   forest: "forest", developed: "developed",
   // county lenses: Religion Census, CDC PLACES wellbeing (id amenities), FEMA disasters, ACS veterans
   faith: "faith", faith_tradition: "faith_tradition", amenities: "amenities", disasters: "disasters", veterans_pct: "veterans",
-  // Swedish kommun columns (extra lenses)
+  // municipality columns (extra lenses)
   church: "church", life: "life_exp", good_health: "health", ohalsotal: "sickness", elder_alone: "alone", crime: "crime", violent_crime: "violence",
   hazard_calls: "nat_hazards", burnt_ha: "wildfire", building_fires: "building_fires", gigabit: "broadband", merit: "merit", library_loans: "library",
   out_commute: "commute", cars_pc: "cars", ev_share: "ev", fritidshus_pc: "fritidshus", tax_rate: "tax", welfare_cost: "welfare", new_firms: "new_firms",
@@ -67,22 +67,22 @@ export function buildData(app) {
 
   const srcTitle = new Map(sources.map((s) => [s.id, s]));
   const nat = nation.nation || {};
-  const vintage = nation.vintage || "SCB";
+  const vintage = nation.vintage || "";
   const countyVintage = counties?.vintage || "SCB";
 
   // --- fields ---------------------------------------------------------------------------------------------------
   const F = (key, label, format, o = {}) => ({ key, label, format, unit: o.unit || null, higher_is: o.higher_is || "neutral", source: o.source || "", description: o.description || "", lens: o.lens || null, group: o.group || "Economy", derived: !!o.derived });
   const econFields = (src) => [
-    F("population", "Population", "int", { unit: "people", source: src, group: "People", description: `Registered residents, 31 December (${vintage}).`, lens: "density" }),
-    F("growth", "Growth", "signed", { unit: "population change", higher_is: "neutral", source: "scb", group: "People", description: `Population change ${(nat.growth_years || []).join("–")} (SCB population register, same borders both years).` }),
-    F("gdp", "GDP", "money", { unit: "SEK per year", source: "scb", description: `${nation.gdp_vintage || "SCB"}: GDP in current kronor, counted where the work is done.` }),
-    F("gdp_pc", "GDP per person", "usd", { unit: "SEK per resident", higher_is: "good", source: "scb", description: "GDP ÷ residents (SCB GDP year ÷ SCB population year)." }),
-    F("median_income", "Income", "usd", { unit: "median earned income per adult", higher_is: "good", source: src, group: "Prosperity", description: `Median total earned income of residents aged 20+, 2024 (SCB).`, lens: "income" }),
-    F("rent_m2", "Rent per m²", "usd", { unit: "SEK / m² / year", source: src, group: "Prosperity", description: "Median annual rent per m² in rental flats, latest year (SCB TAB4590).", lens: "rent" }),
-    F("home_value", "House price", "usd", { unit: "mean sale price, SEK", source: src, group: "Prosperity", description: "Mean purchase price of permanent småhus sold in 2025, where at least 10 were sold (SCB TAB1169).", lens: "home" }),
-    F("affordability", "House price ÷ income", "ratio", { unit: "years of income", higher_is: "bad", group: "Prosperity", description: "Mean house price ÷ median earned income per adult: how many years of one adult's income a house costs.", derived: true }),
+    F("population", "Population", "int", { unit: "people", source: src, group: "People", description: `Registered residents in each country's population register (${vintage}).`, lens: "density" }),
+    F("growth", "Growth", "signed", { unit: "population change", higher_is: "neutral", source: "nordic", group: "People", description: `Population change over four years on today's borders: Sweden and Finland 2021–2025, Norway and Denmark 2022–2026 (population registers).` }),
+    F("gdp", "GDP", "money", { unit: "€ per year", source: "nordic", description: `${nation.gdp_vintage || ""}: regional GDP in euros, counted where the work is done. Outside Sweden the regional total is shared among municipalities by jobs at the workplace (an estimate).` }),
+    F("gdp_pc", "GDP per person", "usd", { unit: "€ per resident", higher_is: "good", source: "nordic", description: "GDP ÷ residents (GDP year ÷ population year)." }),
+    F("median_income", "Income", "usd", { unit: "€, median disposable income per consumption unit", higher_is: "good", source: "nordic", group: "Prosperity", description: `Median household disposable income per consumption unit, 2024, in euros at 2024 average rates (SCB TAB1121; StatFin 14ww; DST IFOR22; Norway estimated from SSB 06944 and 09557).`, lens: "income" }),
+    F("rent_m2", "Rent per m²", "usd", { unit: "€ / m² / year", source: src, group: "Prosperity", description: "Sweden only. Median annual rent per m² in rental flats, latest year (SCB TAB4590).", lens: "rent" }),
+    F("home_value", "House price", "usd", { unit: "mean sale price, €", source: src, group: "Prosperity", description: "Sweden only. Mean purchase price of permanent småhus sold in 2025, where at least 10 were sold (SCB TAB1169).", lens: "home" }),
+    F("affordability", "House price ÷ income", "ratio", { unit: "years of income", higher_is: "bad", group: "Prosperity", description: "Sweden only. Mean house price ÷ median disposable income per consumption unit.", derived: true }),
     
-    F("unemployment", "Unemployment", "pct", { unit: "unemployed ÷ labour force", higher_is: "bad", source: src, group: "Prosperity", description: `Unemployed ÷ civilian labour force (${vintage}, B23025).` }),
+    F("unemployment", "Unemployment", "pct", { unit: "unemployed ÷ labour force", higher_is: "bad", source: src, group: "Prosperity", description: "Not like-for-like across countries. Sweden: unemployed ÷ labour force 16–65 (SCB). Norway: registered fully unemployed, 15–74 (SSB 13563). Finland: register-based, 18–64 (StatFin 115b). Denmark: gross unemployment (DST AUP01)." }),
     F("employed", "Employed", "int", { unit: "employed residents", source: src, description: `Employed residents, where they live (${vintage}).` }),
     ...(nation.yields || []).filter((y) => y.unit !== "usd").map((y) => F(`y_${y.key}`, `${y.label} workers`, "int", { unit: "workers", source: src, group: "Yields", description: y.description })),
   ];
@@ -92,16 +92,16 @@ export function buildData(app) {
     const approx = APPROX.has(k);
     return F(k, f.label + (approx ? " ≈" : ""), f.format, {
       unit: f.unit, higher_is: f.higher_is, source: f.source || "scb", group: groupOf(k), lens: COUNTY_LENS[k],
-      description: k === "density" ? `Residents ÷ land area, summed over member kommuner (${countyVintage}).`
-        : `${f.description} Rolled up from kommuner as a population-weighted mean${approx ? " (an approximation: not the area's own figure)" : ""}${f.source === "acs_5yr" || !f.source ? ` (${countyVintage})` : ""}.`,
+      description: k === "density" ? `Residents ÷ land area, summed over member municipalities (${countyVintage}).`
+        : `${f.description} Rolled up from municipalities as a population-weighted mean${approx ? " (an approximation: not the area's own figure)" : ""}${f.source === "acs_5yr" || !f.source ? ` (${countyVintage})` : ""}.`,
       derived: true,
     });
   }), ...SUMS.flatMap(([n, p]) => {
     const fn = counties.fields.find((x) => x.key === n), fp = counties.fields.find((x) => x.key === p);
     if (!fn || !fp) return [];
     return [
-      F(n, fn.label, fn.format, { unit: fn.unit, source: fn.source, group: groupOf(n), description: `${fn.description} Summed over member kommuner (${countyVintage}).`, derived: true }),
-      F(p, fp.label, fp.format, { unit: fp.unit, source: fp.source, group: groupOf(p), lens: COUNTY_LENS[p], description: `${fp.description} Summed counts over member kommuner ÷ their summed base populations (${countyVintage}).`, derived: true }),
+      F(n, fn.label, fn.format, { unit: fn.unit, source: fn.source, group: groupOf(n), description: `${fn.description} Summed over member municipalities (${countyVintage}).`, derived: true }),
+      F(p, fp.label, fp.format, { unit: fp.unit, source: fp.source, group: groupOf(p), lens: COUNTY_LENS[p], description: `${fp.description} Summed counts over member municipalities ÷ their summed base populations (${countyVintage}).`, derived: true }),
     ];
   })].filter(Boolean) : [];
 
@@ -188,7 +188,7 @@ export function buildData(app) {
   const stateRows = (Array.isArray(states) ? states : []).map((s, idx) => ({
     key: s.abbr, name: s.name, sub: s.abbr, level: "states", ref: idx,
     v: {
-      name: s.name, abbr: s.abbr, ...econValues(s), ...rolled(roll.states, s.abbr),
+      name: s.name, abbr: s.abbr, country: s.country || "SE", ...econValues(s), ...rolled(roll.states, s.abbr),
       ...Object.fromEntries(LAND_KEYS.map((k) => [`land_${k}`, s.land?.[k] ?? null])),
       energy_mw: s.energy ? s.energy.total : null,
     },
@@ -196,7 +196,7 @@ export function buildData(app) {
   const landFields = LAND_KEYS.map((k) => F(`land_${k}`, LAND_LABEL[k], "pct", { unit: "share of land", source: "worldcover", group: "Land", description: `Share of the land in ${LAND_LABEL[k].toLowerCase()} (ESA WorldCover 2021, mean over the area's hexes).`, lens: k === "forest" ? "forest" : k === "developed" ? "developed" : null }));
   const energyField = F("energy_mw", "Mapped power", "mw", { unit: "MW of mapped sites", source: "wikidata_power", group: "Energy", description: "Capacity of the power sites mapped as resources (each type above its size threshold): not the total generating capacity." });
   const states_ = makeLevel({
-    id: "states", label: "Län", noun: "state",
+    id: "states", label: "Regions", noun: "state",
     rows: stateRows,
     fields: [F("name", "State", "text", { group: "Name" }), ...econFields("scb"), ...rollupFields(), F("land_km2", "Land area", "km2", { unit: "km²", source: "scb_geo", group: "Land", derived: true }), ...landFields, energyField],
     highlight: (rows) => ({ states: new Set(rows.map((r) => r.ref)) }),
@@ -209,15 +209,15 @@ export function buildData(app) {
   const metroRows = cities.map((c) => ({
     key: c.id, name: c.name, sub: (c.states || []).join("–"), level: "metros", ref: c,
     v: {
-      name: c.name, states: (c.states || []).join("–"), kind: "Kommun",
+      name: c.name, states: (c.states || []).join("–"), kind: "Municipality", country: c.country || "SE",
       ...econValues(c), ...rolled(roll.metros, c.id), energy_mw: mwByMetro.get(c.id) ?? 0,
     },
   }));
   const metroByCity = new Map(metroRows.map((r) => [r.ref, r]));
   const metros = makeLevel({
-    id: "metros", label: "Kommuner", noun: "metro",
+    id: "metros", label: "Municipalities", noun: "metro",
     rows: metroRows,
-    fields: [F("name", "Metro", "text", { group: "Name" }), F("states", "Län", "text", { group: "Name" }), ...econFields("scb"), ...rollupFields(), F("land_km2", "Land area", "km2", { unit: "km²", source: "scb_geo", group: "Land", derived: true }), energyField],
+    fields: [F("name", "Metro", "text", { group: "Name" }), F("states", "Regions", "text", { group: "Name" }), ...econFields("scb"), ...rollupFields(), F("land_km2", "Land area", "km2", { unit: "km²", source: "scb_geo", group: "Land", derived: true }), energyField],
     highlight: (rows, o = {}) => {
       const cells = new Set();
       for (const r of rows) for (const c of r.ref.footprint || [r.ref.cell]) cells.add(c);
@@ -249,11 +249,11 @@ export function buildData(app) {
     // Counties smaller than a hex own no cell: counties.json `cell` (the hex nearest the county's centre) stands in.
     const cellsOfRow = (r) => countyCells.get(r.ref) || (Number.isInteger(r.v.cell) ? [r.v.cell] : []);
     const fields = counties.fields.filter((f) => f.key !== "cbsa" && f.key !== "geoid" && f.key !== "cell").map((f) => ({
-      ...F(f.key, f.key === "name" ? "Kommun" : f.label, f.format, { unit: f.unit, higher_is: f.higher_is, source: f.source, description: f.description, lens: COUNTY_LENS[f.key], group: groupOf(f.key) }),
+      ...F(f.key, f.key === "name" ? "Municipality" : f.label, f.format, { unit: f.unit, higher_is: f.higher_is, source: f.source, description: f.description, lens: COUNTY_LENS[f.key], group: groupOf(f.key) }),
     }));
-    fields.splice(2, 0, F("metro", "Banner", "text", { group: "Name", description: "The kommun banner (city) this kommun belongs to: always itself." }));
+    fields.splice(2, 0, F("metro", "Banner", "text", { group: "Name", description: "The municipality banner (city) this municipality belongs to: always itself." }));
     counties_ = makeLevel({
-      id: "counties", label: "Kommuner", noun: "kommun",
+      id: "counties", label: "Municipalities", noun: "municipality",
       rows: countyRows, fields,
       highlight: (rows) => {
         const cells = new Set();
@@ -361,8 +361,8 @@ function extendMilitary(data, mil) {
   const byState = instBy("state"), byMetro = instBy("cbsa");
   const src = { personnel: "scb_yrke", spending: null };
   states.addFields([
-    F4("mil_active", "Military personnel", "int", { unit: "employees in military occupations", source: src.personnel, group: "Military", description: `Employees whose occupation is coded military (SSYK 2012 group 0: officers, specialist officers, soldiers), by workplace län (${v.personnel || "SCB"}). Conscripts in training and Home Guard volunteers are not employees.` }),
-    F4("installations", "Units & schools", "int", { unit: "Försvarsmakten units", source: "sfs_2024_1333", group: "Military", description: `Försvarsmakten units, schools and staffs located in the län by the government's instruction to the Armed Forces (${v.installations || "SFS 2024:1333"}).` }),
+    F4("mil_active", "Military personnel", "int", { unit: "employees in military occupations", source: src.personnel, group: "Military", description: `Employees whose occupation is coded military (SSYK 2012 group 0: officers, specialist officers, soldiers), by workplace region (${v.personnel || "SCB"}). Conscripts in training and Home Guard volunteers are not employees.` }),
+    F4("installations", "Units & schools", "int", { unit: "Försvarsmakten units", source: "sfs_2024_1333", group: "Military", description: `Försvarsmakten units, schools and staffs located in the region by the government's instruction to the Armed Forces (${v.installations || "SFS 2024:1333"}).` }),
   ]);
   for (const r of states.rows) {
     const s = mil.states?.[r.key];
@@ -373,8 +373,8 @@ function extendMilitary(data, mil) {
     });
   }
   metros.addFields([
-    F4("encampment", "Garrison", "text", { source: "sfs_2024_1333", group: "Military", description: `Fortress or garrison when the kommun passes the Encampment rule; blank otherwise. ${mil.rules?.encampment || mil.rule || ""}` }),
-    F4("installations", "Units & schools", "int", { unit: "Försvarsmakten units", source: "sfs_2024_1333", group: "Military", description: `Försvarsmakten units, schools and staffs garrisoned in the kommun (${v.installations || "SFS 2024:1333"}).` }),
+    F4("encampment", "Garrison", "text", { source: "sfs_2024_1333", group: "Military", description: `Fortress or garrison when the municipality passes the Encampment rule; blank otherwise. ${mil.rules?.encampment || mil.rule || ""}` }),
+    F4("installations", "Units & schools", "int", { unit: "Försvarsmakten units", source: "sfs_2024_1333", group: "Military", description: `Försvarsmakten units, schools and staffs garrisoned in the municipality (${v.installations || "SFS 2024:1333"}).` }),
   ]);
   for (const r of metros.rows) {
     const c = mil.cities?.[r.key];
@@ -390,11 +390,11 @@ function extendDistricts(data, d) {
   const lb = (x) => (x?.lower_bound ? " (at least)" : "");
   metros.addFields([
     F4("city_type", "City type", "text", { source: "scb_yrke", group: "Districts", description: `The city's badge: named after its strongest district, by its speciality when one is at least 3× the national share of jobs (${vint}). Blank: no district passes (a diversified economy).` }),
-    F4("districts", "Districts", "text", { source: "scb_yrke", group: "Districts", description: `Districts the kommun qualifies for, strongest first. ${d.rule?.text || ""}` }),
+    F4("districts", "Districts", "text", { source: "scb_yrke", group: "Districts", description: `Districts the municipality qualifies for, strongest first. ${d.rule?.text || ""}` }),
     F4("n_districts", "Number of districts", "int", { source: "scb_yrke", group: "Districts", description: "How many districts pass the rule (up to 5)." }),
-    F4("qcew_jobs", "Jobs at workplaces", "int", { unit: "employees, where the workplace is", source: "scb_yrke", group: "Districts", description: `Employees with a workplace in the kommun (SCB occupational register, ${vint}). Counted where the job is, unlike the employed-residents figures (where people live).` }),
-    F4("top_industry", "Most specialised occupation", "text", { source: "scb_yrke", group: "Districts", description: "The occupation (SSYK 2012, three digits) with the highest location quotient and at least 200 jobs in the kommun." }),
-    F4("top_lq", "Its location quotient", "lq", { unit: "× the national share of jobs", source: "scb_yrke", group: "Districts", description: "Location quotient of the most specialised occupation: its share of the kommun's jobs ÷ its share of all Swedish jobs." }),
+    F4("qcew_jobs", "Jobs at workplaces", "int", { unit: "employees, where the workplace is", source: "scb_yrke", group: "Districts", description: `Employees with a workplace in the municipality (SCB occupational register, ${vint}). Counted where the job is, unlike the employed-residents figures (where people live).` }),
+    F4("top_industry", "Most specialised occupation", "text", { source: "scb_yrke", group: "Districts", description: "The occupation (SSYK 2012, three digits) with the highest location quotient and at least 200 jobs in the municipality." }),
+    F4("top_lq", "Its location quotient", "lq", { unit: "× the national share of jobs", source: "scb_yrke", group: "Districts", description: "Location quotient of the most specialised occupation: its share of the municipality's jobs ÷ its share of all Swedish jobs." }),
   ]);
   for (const r of metros.rows) {
     const c = d.cities?.[r.key];
@@ -410,8 +410,8 @@ function extendDistricts(data, d) {
   }
   if (counties && d.counties) {
     counties.addFields([
-      F4("districts", "Districts", "text", { source: "scb_yrke", group: "Districts", description: `Districts the kommun qualifies for, strongest first (${vint}).` }),
-      F4("qcew_jobs", "Jobs at workplaces", "int", { unit: "employees, where the workplace is", source: "scb_yrke", group: "Districts", description: `Employees with a workplace in the kommun (${vint}).` }),
+      F4("districts", "Districts", "text", { source: "scb_yrke", group: "Districts", description: `Districts the municipality qualifies for, strongest first (${vint}).` }),
+      F4("qcew_jobs", "Jobs at workplaces", "int", { unit: "employees, where the workplace is", source: "scb_yrke", group: "Districts", description: `Employees with a workplace in the municipality (${vint}).` }),
     ]);
     for (const r of counties.rows) {
       const c = d.counties[r.key];
@@ -427,9 +427,9 @@ const CZ = [
   ["workforce", "service", "Service workers"], ["workforce", "farmer", "Farmers & foresters"], ["workforce", "builder", "Builders & repairers"],
   ["workforce", "maker", "Factory & transport workers"],
   ["age", "child", "Children"], ["age", "young", "Young adults"], ["age", "elder", "Elders 65+"],
-  ["commute", "out", "Commute to another kommun"],
+  ["commute", "out", "Commute to another municipality"],
   ["education", "bachelors", "3+ years post-secondary"],
-  ["nativity", "born_in_state", "Born in Sweden"], ["nativity", "foreign_born", "Born outside EU & Nordics"],
+  ["nativity", "born_in_state", "Born in the country"], ["nativity", "foreign_born", "Born outside EU & Nordics"],
 ];
 function extendCitizens(data, cz) {
   const { metros } = data.levels;

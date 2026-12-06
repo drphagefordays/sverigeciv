@@ -13,9 +13,9 @@ const ROWS = [
     [["Minimap"], "Click or drag to jump"],
   ]],
   ["Explore", [
-    [["Click city"], "Open the kommun screen"],
-    [["Click land"], "Open that län"],
-    [["/", `${MOD} K`], "Search kommuner and län"],
+    [["Click city"], "Open the municipality screen"],
+    [["Click land"], "Open that region"],
+    [["/", `${MOD} K`], "Search municipalities and regions"],
     [["L", "Shift L"], "Next / previous lens"],
     [["Legend"], "Hover or drag the scale to show only that range"],
     [["R"], "Show or hide resources"],
@@ -40,7 +40,7 @@ export function initHelp() {
       </section>`).join("")}</div>
     <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
       The link in the address bar always reopens this exact view.
-      Built on <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> by Andrej Karpathy (MIT licence), adapted to Sweden with Swedish public data.</p>`;
+      Built on <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> by Andrej Karpathy (MIT licence), adapted to Sweden, then Norway, Finland and Denmark, with each country's public data.</p>`;
 
   const close = () => {
     if (modal.hidden) return;

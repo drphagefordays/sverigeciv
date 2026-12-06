@@ -32,10 +32,10 @@ export async function mount(ctx) {
   
   const topPort = infra?.ports?.[0], topAir = infra?.airports?.[0];
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "Truck freight", value: fin(trade?.national_tons_k?.domestic) ? FV(trade.national_tons_k.domestic) : "–", sub: `${esc(trade?.vintage || "")} · domestic` },
+    { label: "Truck freight (Sweden)", value: fin(trade?.national_tons_k?.domestic) ? FV(trade.national_tons_k.domestic) : "–", sub: `${esc(trade?.vintage || "")} · domestic` },
     { label: "Busiest port", value: topPort ? `${count3(topPort.tons)} t` : "–", sub: topPort ? topPort.name : "" },
     { label: "Busiest airport", value: topAir ? count3(topAir.enplanements) : "–", sub: topAir ? `${topAir.city || topAir.id} passengers ${topAir.year}` : "" },
-  ]) + (trade ? `<p class="adv-callout">Freight is counted in tonnes: Trafikanalys surveys Swedish-registered lorries and publishes the weight they carry between län (and the tonne-kilometres), not the value of the goods. Foreign lorries, which carry much of the cross-border traffic, are not in the survey.</p>` : ""));
+  ]) + (trade ? `<p class="adv-callout">The lorry-freight routes are Sweden only: Norway, Finland and Denmark publish road freight by region of loading but not as region-to-region flows that match this map, so they are not drawn yet. Freight is counted in tonnes: Trafikanalys surveys Swedish-registered lorries and publishes the weight they carry between län (and the tonne-kilometres), not the value of the goods. Foreign lorries, which carry much of the cross-border traffic, are not in the survey.</p>` : ""));
 
   // --- trade routes ---------------------------------------------------------------------------------------------
   let routes = [], zoneById = new Map(), routeCells = new Map(), overlayOff = null;
@@ -55,7 +55,7 @@ export async function mount(ctx) {
     for (const list of routeCells.values()) list.sort((a, b) => RV(b) - RV(a));
     const vMax = Math.max(1, ...routes.map((r) => RV(r)));
 
-    const rBody = section(el, { title: "Trade routes", kicker: esc(trade.vintage || ""), note: `${esc(trade.rule || "")}` });
+    const rBody = section(el, { title: "Trade routes (Sweden)", kicker: esc(trade.vintage || ""), note: `${esc(trade.rule || "")}` });
     // Mode mix of the routes, value-weighted.
     const modeTot = {};
     for (const r of routes) for (const [m, s] of Object.entries(r.modes || {})) modeTot[m] = (modeTot[m] || 0) + (s || 0) * RV(r);
@@ -155,7 +155,7 @@ export async function mount(ctx) {
 
     // Zones table.
     const zBody = section(el, {
-      title: "Freight zones",
+      title: "Freight zones (Sweden)",
       note: "Each zone is a län. Tonnes loaded and unloaded within the län, sent to other län and received from them (Swedish lorries, domestic trips). Hover to outline a län's kommuner; click to see its routes and partners.",
     });
     const zoneHighlight = (z) => {
@@ -262,7 +262,7 @@ export async function mount(ctx) {
   let portBars = null, airBars = null, portBubbles = null, airBubbles = null;
   if (infra) {
     const v = infra.vintage || {};
-    const pBody = section(el, { title: "Ports", kicker: esc(v.ports || ""), note: `${esc(infra.rules?.ports || "")} Bars split each port's tonnage into goods unloaded and loaded.` });
+    const pBody = section(el, { title: "Ports", kicker: esc([v.ports, v.ports_x].filter(Boolean).join(" · ")), note: `${esc(infra.rules?.ports || "")} Bars split each port's tonnage into goods unloaded and loaded.` });
     const ports = (infra.ports || []).map((p) => ({ ...p, key: `p${p.id}` }));
     const PK = [{ key: "unloaded", label: "Unloaded", color: "#4f9ad6" }, { key: "loaded", label: "Loaded", color: "#d9a457" }];
     const portHover = (p) => {
@@ -275,9 +275,9 @@ export async function mount(ctx) {
       onHover: (x) => portHover(x ? ports.find((p) => p.key === x.row.key) : null),
       onClick: (x) => flyTo(ports.find((p) => p.key === x.row.key)),
     });
-    pBody.insertAdjacentHTML("beforeend", swatchLegend(PK) + `<p class="adv-note">Top 15 of ${int(ports.length)} ports in Trafikanalys\' table (metric tonnes).</p>`);
+    pBody.insertAdjacentHTML("beforeend", swatchLegend(PK) + `<p class="adv-note">Top 15 of ${int(ports.length)} ports: Sweden from Trafikanalys, Norway, Finland and Denmark from Eurostat (metric tonnes, goods loaded + unloaded, 2024).</p>`);
 
-    const aBody = section(el, { title: "Airports", kicker: esc(v.airports || ""), note: esc(infra.rules?.airports || "") });
+    const aBody = section(el, { title: "Airports", kicker: esc([v.airports, v.airports_x].filter(Boolean).join(" · ")), note: esc(infra.rules?.airports || "") });
     const airports = (infra.airports || []).map((a) => ({ ...a, key: `a${a.id}` }));
     let aMode = "pax";
     const aHost = mk("div");
@@ -358,7 +358,7 @@ export async function mount(ctx) {
   el.insertAdjacentHTML("beforeend", sourcesHtml(data, [...(trade?.sources || []), ...(infra?.sources || [])], [
     "Truck freight is Trafikanalys' lorry survey (Lastbilstrafik) for 2025: Swedish-registered heavy lorries on domestic trips, laden, loading län to unloading län. Rail and sea freight are not published by län pair.",
     "A route stands for all lorry freight between two län, drawn between their largest towns along mapped main roads; the road actually driven is not recorded.",
-    "Port tonnage is 2024 (Trafikanalys Sjötrafik), a year older than the airport passenger counts (2025). Ports are drawn at their main harbour.",
+    "Port tonnage is 2024 (Trafikanalys Sjötrafik for Sweden, Eurostat mar_go_am for the others), a year older than the airport passenger counts (2025: Trafikanalys and Eurostat avia_paoa, arriving + departing). Ports are drawn at their main harbour.",
     "Natural Earth roads and rails are map art, not statistics: an older, simplified alignment holding about half the real rail network.",
   ]));
 

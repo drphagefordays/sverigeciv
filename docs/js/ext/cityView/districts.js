@@ -25,6 +25,8 @@ const SHORT = {
   aqueduct: "Aqueduct",
 };
 const TIER = { garrison: "Garrison", fortress: "Fortress" };
+const CNAME = { SE: "Sweden", NO: "Norway", FI: "Finland", DK: "Denmark" };
+const isX = (row) => row?.basis === "nace";
 
 const catCache = new WeakMap();
 function catalog(ddata) {
@@ -56,7 +58,8 @@ export function cityDistricts(ddata, mil, id) {
   const mc = mil?.cities?.[id] || null;
   const out = [];
   for (const d of row?.districts || []) {
-    const c = cat.get(d.id) || {};
+    const c0 = cat.get(d.id) || {};
+    const c = isX(row) ? { ...c0, description: ddata.xdesc?.[d.id] || c0.description } : c0;
     const spec = d.via === "specialty" && d.sub;
     out.push({
       ...d, name: c.name || d.id, color: c.color || "#5a6a7a", icon: iconFor(d.id, c), emoji: FALLBACK[d.id]?.[1] || "◆",
@@ -93,7 +96,7 @@ export function badgeOf(ddata, id) {
 export function badgeHtml(m, ddata) {
   const b = badgeOf(ddata, m.city.id);
   if (!b) return "";
-  return `<span class="cv-type${b.district ? "" : " plain"}" style="--tc:${esc(b.color)}" title="City type: ${esc(b.text || b.label)} (SCB occupational register ${esc(String(ddata.year || ""))})">
+  return `<span class="cv-type${b.district ? "" : " plain"}" style="--tc:${esc(b.color)}" title="City type: ${esc(b.text || b.label)} (${esc(isX(ddata.cities?.[m.city.id]) ? ddata.vintage_x?.[ddata.cities[m.city.id].country] || "" : `SCB occupational register ${ddata.year || ""}`)})">
     <span class="cv-type-ic">${icon(b.icon, b.emoji || "◆", { size: 13 })}</span>${esc(b.label)}</span>`;
 }
 
@@ -113,7 +116,7 @@ function districtCard(d, row, ddata, mil) {
   const supTip = lb ? ` SCB suppressed part of this, so it is a lower bound.` : "";
   const facts = [];
   if (d.emp != null) {
-    facts.push(`<div><span>Jobs</span><b>${ge(lb)}${compact(d.emp)}</b><small>${d.share != null ? `${pct(d.share, 1)} of the kommun` : ""}</small></div>`);
+    facts.push(`<div><span>${isX(row) ? "Employed" : "Jobs"}</span><b>${ge(lb)}${compact(d.emp)}</b><small>${d.share != null ? `${pct(d.share, 1)} of the ${isX(row) ? "municipality" : "kommun"}` : ""}</small></div>`);
   }
   if (d.avg_pay != null) {
     facts.push(`<div><span>Avg pay</span><b>${money(d.avg_pay)}</b><small>${row?.avg_pay != null ? `kommun ${money(row.avg_pay)}` : ""}</small></div>`);
@@ -145,7 +148,7 @@ function districtCard(d, row, ddata, mil) {
   return `<div class="cv-dc" style="--dc:${esc(d.color)}" title="${esc(c.description || "")}${esc(supTip)}">
     <div class="cv-dc-h"><span class="cv-dc-hex">${icon(d.icon, d.emoji, { size: 18 })}</span>
       <div class="cv-dc-t"><b>${title}</b><small>${esc(c.description || "")}</small></div>
-      ${d.lq != null ? lqTag(d.lq, lb, `Location quotient: the kommun's share of jobs in these industries is ${d.lq.toFixed(2)}× the national share.${supTip}`) : ""}</div>
+      ${d.lq != null ? lqTag(d.lq, lb, `Location quotient: the ${isX(row) ? "municipality" : "kommun"}'s share of jobs in these industries is ${d.lq.toFixed(2)}× the national share.${supTip}`) : ""}</div>
     ${facts.length ? `<div class="cv-dc-f">${facts.join("")}</div>` : ""}
     ${spec}${milHtml}${caveat}
   </div>`;
@@ -155,13 +158,14 @@ function topTable(row, ddata) {
   const top = row?.top || [];
   if (!top.length) return "";
   const max = Math.max(...top.map((t) => t.lq || 0), 1);
-  return `<h4 class="cv-h4">Most specialised occupations <span class="muted">by location quotient</span></h4>
-  <div class="cv-top" role="table" aria-label="Most specialised occupations">
-    <div class="cv-top-r cv-top-hd" role="row"><span role="columnheader">Occupation</span><span role="columnheader">Jobs</span><span role="columnheader">×SE</span><span role="columnheader">Pay</span><span role="columnheader">1 yr</span></div>
+  const x = isX(row), what = x ? "industries" : "occupations";
+  return `<h4 class="cv-h4">Most specialised ${what} <span class="muted">by location quotient</span></h4>
+  <div class="cv-top" role="table" aria-label="Most specialised ${what}">
+    <div class="cv-top-r cv-top-hd" role="row"><span role="columnheader">${x ? "Industry (NACE section)" : "Occupation"}</span><span role="columnheader">${x ? "Employed" : "Jobs"}</span><span role="columnheader">×${x ? row.country : "SE"}</span><span role="columnheader">Pay</span><span role="columnheader">1 yr</span></div>
     ${top.map((t) => {
       const title = ddata.industries?.[t.naics]?.title || `SSYK ${t.naics}`;
       const lb = !!t.lower_bound;
-      return `<div class="cv-top-r" role="row" title="${esc(title)} (SSYK ${esc(t.naics)})${lb ? ". Lower bound: SCB suppressed part of it." : ""}">
+      return `<div class="cv-top-r" role="row" title="${esc(title)}${x ? "" : ` (SSYK ${esc(t.naics)})`}${lb ? ". Lower bound: SCB suppressed part of it." : ""}">
         <span role="cell" class="cv-top-n">${esc(title)}<i style="width:${((Math.log(1 + (t.lq || 0)) / Math.log(1 + max)) * 100).toFixed(1)}%"></i></span>
         <span role="cell">${ge(lb)}${compact(t.emp)}</span>
         <span role="cell"><b>${t.lq != null ? `${ge(lb)}${t.lq.toFixed(1)}` : "–"}</b></span>
@@ -180,27 +184,28 @@ export function districtsHtml(m, ddata, mil) {
   const list = cityDistricts(ddata, mil, id);
   const b = badgeOf(ddata, id);
   let lead;
+  const x = isX(row), cn = CNAME[row?.country] || "";
   if (!row) {
     lead = `<p class="cv-lead">SCB publishes no occupation counts for ${esc(m.city.name)}, so it has no districts.</p>`;
   } else {
-    const cnt = " at workplaces in the kommun";
+    const cnt = x ? " living in the municipality" : " at workplaces in the kommun";
     lead = `<p class="cv-lead">${b?.district ? `<b class="cv-type-l" style="--tc:${esc(b.color)}">${esc(b.label)}</b> · ${esc(b.text || "")}. ` : ""}${
-      int(row.emp)} jobs counted${esc(cnt)} (employees, by occupation).</p>`;
+      int(row.emp)} ${x ? "employed residents counted" : "jobs counted"}${esc(cnt)} (${x ? "by industry section" : "employees, by occupation"}).</p>`;
   }
   const cards = list.length
     ? `<div class="cv-dcs">${list.map((d) => districtCard(d, row, ddata, mil)).join("")}</div>`
-    : row ? `<p class="muted cv-note">No district passes the rule here: the kommun's jobs are spread like the nation's.</p>` : "";
+    : row ? `<p class="muted cv-note">No district passes the rule here: the ${x ? "municipality" : "kommun"}'s jobs are spread like the nation's.</p>` : "";
   const milRule = mil?.rule && list.some((d) => d.military) ? `<p><b>Encampment tier</b> (military.json): ${esc(mil.rule)}</p>` : "";
   return `${lead}
     ${cards}
     ${topTable(row, ddata)}
     <div class="cv-schematic">
-      <p><b>◆ On the map</b> each district stands as a plaque on a kommun hex near the city. The positions are schematic: they show what the kommun specialises in, not where the jobs are.</p>
+      <p><b>◆ On the map</b> each district stands as a plaque on a hex near the city. The positions are schematic: they show what the municipality specialises in, not where the jobs are.</p>
     </div>
     <details class="cv-more cv-rule"><summary>How districts are chosen</summary>
-      <p>${esc(ddata.rule?.text || "")}</p>${milRule}
-      <p>The occupational register counts employees at their workplace kommun (November), not where they live; it leaves out the self-employed and anyone whose occupation is unknown.</p>
+      ${x ? `<p>${esc(ddata.rule_x || "")}</p><p>These counts are employed residents (where people live), not jobs at workplaces, and include the self-employed.</p>` : `<p>${esc(ddata.rule?.text || "")}</p>${milRule}
+      <p>The occupational register counts employees at their workplace kommun (November), not where they live; it leaves out the self-employed and anyone whose occupation is unknown.</p>`}
     </details>
-    <p class="cv-note">${esc(ddata.vintage || "SCB")}, employees aged 16–74 by workplace. ×N = location quotient against Sweden; Pay and 1-yr change are not published by occupation per kommun, so they show –.${
+    <p class="cv-note">${x ? `${esc(ddata.vintage_x?.[row.country] || "")}. ×N = location quotient against ${esc(cn)}; pay and 1-yr change are not in this build, so they show –.` : `${esc(ddata.vintage || "SCB")}, employees aged 16–74 by workplace. ×N = location quotient against Sweden; Pay and 1-yr change are not published by occupation per kommun, so they show –.`}${
       mil && list.some((d) => d.military) ? ` Encampment tier: ${esc(typeof mil.vintage === "object" ? [mil.vintage.installations, mil.vintage.acs].filter(Boolean).join("; ") : mil.vintage || "")}.` : ""}</p>`;
 }

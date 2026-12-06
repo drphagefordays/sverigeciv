@@ -66,6 +66,50 @@ const SHORT = {
   nativity: { born_in_state: "Sweden", other_state: "Nordic", native_abroad: "EU", foreign_born: "Rest of world" },
 };
 
+// Norway, Finland and Denmark: each town compares with its own country; categories follow that country's tables.
+const CNAME = { SE: "Sweden", NO: "Norway", FI: "Finland", DK: "Denmark" };
+const AGENCY = { SE: "SCB", NO: "SSB", FI: "Statistics Finland", DK: "Statistics Denmark" };
+const EDU_X = {
+  NO: { less_than_hs: ["Grunnskole", "has only compulsory school (grunnskole)", "have only compulsory school (grunnskole)"],
+    high_school: ["Videregående", "finished upper secondary (videregående) but no higher education", "finished upper secondary (videregående) but no higher education"],
+    some_college: ["Fagskole", "has tertiary vocational education (fagskole)", "have tertiary vocational education (fagskole)"],
+    bachelors: ["University/college", "has a university or college education", "have a university or college education"] },
+  FI: { less_than_hs: ["Basic only", "has basic education only (or level unknown)", "have basic education only (or level unknown)"],
+    high_school: ["Upper secondary", "finished upper secondary or vocational school but no higher education", "finished upper secondary or vocational school but no higher education"],
+    some_college: ["Short tertiary", "has short-cycle tertiary education (opistoaste)", "have short-cycle tertiary education (opistoaste)"],
+    bachelors: ["Degree", "has a bachelor's, master's or doctoral degree", "have a bachelor's, master's or doctoral degree"] },
+  DK: { less_than_hs: ["Grundskole", "has only compulsory school (grundskole)", "have only compulsory school (grundskole)"],
+    high_school: ["Upper secondary", "finished gymnasium or vocational training but no higher education", "finished gymnasium or vocational training but no higher education"],
+    some_college: ["Short cycle (KVU)", "has short-cycle higher education (KVU)", "have short-cycle higher education (KVU)"],
+    bachelors: ["Medium/long", "has medium-cycle, bachelor, long-cycle or PhD education", "have medium-cycle, bachelor, long-cycle or PhD education"] },
+};
+let CUR = { cc: "SE", name: "Sweden", agency: "SCB" };
+function setCountry(row0, data) {
+  const cc = row0?.country || "SE";
+  CUR = { cc, name: CNAME[cc] || cc, agency: AGENCY[cc] || "SCB",
+    nat: cc === "SE" ? data?.national || {} : data?.national_x?.[cc] || {},
+    vintage: cc === "SE" ? data?.vintage || "SCB" : data?.vintage_x?.[cc] || AGENCY[cc] };
+  return CUR;
+}
+/** [short, singular phrase, plural phrase, long label] for a category in the current country. */
+function cat(rid, k, groupLabel) {
+  const cc = CUR.cc;
+  if (cc !== "SE") {
+    if (rid === "education" && EDU_X[cc]?.[k]) { const e = EDU_X[cc][k]; return [e[0], e[1], e[2], e[0]]; }
+    if (rid === "nativity") {
+      const n = CUR.name;
+      if (cc === "NO" && k === "born_in_state") return ["Non-immigrants", "is not an immigrant", "are not immigrants", "Not an immigrant (incl. Norwegian-born children of immigrants)"];
+      if (k === "born_in_state") return [n, `was born in ${n}`, `were born in ${n}`, `Born in ${n}`];
+      if (cc === "DK" && k === "native_abroad") return ["Western", "is an immigrant from a Western country", "are immigrants from Western countries", "Immigrant, Western country"];
+      if (cc === "DK" && k === "foreign_born") return ["Non-Western", "is an immigrant from a non-Western country", "are immigrants from non-Western countries", "Immigrant, non-Western country"];
+      if (cc === "NO" && k === "foreign_born") return ["Immigrants", "is an immigrant", "are immigrants", "Immigrant (born abroad to foreign-born parents)"];
+      if (k === "foreign_born") return ["Born abroad", "was born abroad", "were born abroad", "Born abroad"];
+    }
+  }
+  const ph = PHRASE[rid]?.[k] || ["is in this group", "are in this group"];
+  return [SHORT[rid]?.[k] || k, ph[0], ph[1], groupLabel || SHORT[rid]?.[k] || k];
+}
+
 /** Largest-remainder rounding of counts into n figures (the pipeline's method, for rows without figures). */
 export function largestRemainder(counts, keys, n) {
   const tot = keys.reduce((a, k) => a + (counts[k] || 0), 0);
@@ -94,14 +138,15 @@ export function oneIn(share) {
 function sentence(rowId, key, share, natShare, cityName, noun) {
   const a = oneIn(share);
   if (!a) return "";
-  const ph = PHRASE[rowId]?.[key] || ["is in this group", "are in this group"];
+  const c_ = cat(rowId, key); const ph = [c_[1], c_[2]];
   const us = oneIn(natShare);
   const lead = a.text.charAt(0).toUpperCase() + a.text.slice(1);
-  return `${lead} ${noun[1]} in ${cityName} ${a.plural ? ph[1] : ph[0]}${us ? ` (Sweden: ${us.text})` : ""}`;
+  return `${lead} ${noun[1]} in ${cityName} ${a.plural ? ph[1] : ph[0]}${us ? ` (${CUR.name}: ${us.text})` : ""}`;
 }
 
 function rowModel(rowDef, row, nat, groups, figuresN) {
-  const keys = (groups[rowDef.id] || []).map((g) => g.key);
+  let keys = (groups[rowDef.id] || []).map((g) => g.key);
+  if (CUR.cc !== "SE" && row.counts) keys = keys.filter((k) => k in row.counts);
   const n = figuresN[rowDef.id] ?? rowDef.n ?? 10;
   const figs = row.figures || largestRemainder(row.counts || {}, keys, n);
   const natFigs = nat?.figures || (nat ? largestRemainder(nat.counts || {}, keys, n) : null);
@@ -121,20 +166,22 @@ export function citizensHtml(m, data) {
   if (data === undefined) return `<p class="muted cv-note">Loading the citizen mix…</p>`;
   if (!data || !data.cities) return `<p class="muted cv-note">The citizen mix is not available.</p>`;
   const row0 = data.cities[c.id];
+  setCountry(row0 || { country: c.country }, data);
   if (!row0) {
-    return `<p class="muted cv-note">SCB published none of the citizen tables for ${esc(c.name)} in the ${esc(data.vintage || "SCB")} release, so there are no citizen figures here.</p>`;
+    return `<p class="muted cv-note">${esc(CUR.agency)} published none of the citizen tables for ${esc(c.name)} in the ${esc(CUR.vintage)} release, so there are no citizen figures here.</p>`;
   }
-  const nat = data.national || {};
+  const nat = CUR.nat;
   const groups = data.groups || {};
   const specs = specMap(row0);
-  const label = Object.fromEntries(Object.entries(groups).map(([r, gs]) => [r, Object.fromEntries(gs.map((g) => [g.key, g.label]))]));
+  const label = Object.fromEntries(Object.entries(groups).map(([r, gs]) => [r, Object.fromEntries(gs.map((g) => [g.key, cat(r, g.key, g.label)[3]]))]));
+  const SH = (r, k) => cat(r, k)[0];
 
   // Headline: median age, degrees, foreign-born, and the "great person" call-out (the strongest specialist).
   const med = row0.age?.median, usMed = nat.age?.median;
   const ba = row0.education?.bachelors_plus, usBa = nat.education?.bachelors_plus;
   const fb = row0.nativity?.foreign_born ?? row0.nativity?.shares?.foreign_born;
   const usFb = nat.nativity?.foreign_born ?? nat.nativity?.shares?.foreign_born;
-  const chip = (v, us, fmt, lbl, tip) => (v == null ? "" : `<div class="cv-cz-chip" title="${esc(tip)}"><b>${fmt(v)}</b><span>${esc(lbl)}</span>${us != null ? `<small>SE ${fmt(us)}</small>` : ""}</div>`);
+  const chip = (v, us, fmt, lbl, tip) => (v == null ? "" : `<div class="cv-cz-chip" title="${esc(tip)}"><b>${fmt(v)}</b><span>${esc(lbl)}</span>${us != null ? `<small>${CUR.cc} ${fmt(us)}</small>` : ""}</div>`);
   const top = (row0.specialists || []).find((s) => s.ratio >= (data.rule?.specialist_high ?? 1.5));
   const topRow = ROWS.find((r) => r.id === top?.row);
   const great = top && topRow ? `<div class="cv-great" style="--fc:${esc(CATEGORY_COLOR[top.row]?.[top.key] || "#c9a45c")}">
@@ -144,10 +191,12 @@ export function citizensHtml(m, data) {
 
   const rows = ROWS.map((rd) => {
     const row = row0[rd.id];
+    const no16 = CUR.cc === "NO" && rd.id === "education";
+    if (no16) rd = { ...rd, sub: "residents 16+", noun: ["resident", "residents 16+"] };
     const head = `<div class="cv-cz-h"><b>${esc(rd.title)}</b><span>${esc(rd.sub)}</span></div>`;
     if (!row) {
       return `<div class="cv-cz-row missing" data-row="${rd.id}">${head}
-        <p class="muted cv-note">SCB did not publish this table for ${esc(c.name)} in the ${esc(data.vintage || "SCB")} release, so this row is left out.</p></div>`;
+        <p class="muted cv-note">${CUR.cc === "SE" ? `SCB did not publish this table for ${esc(c.name)} in the ${esc(CUR.vintage)} release` : rd.id === "workforce" ? `Occupations by workplace are not in this build for ${esc(CUR.name)} (jobs by industry are under Workforce)` : `Commuting is not in this build for ${esc(CUR.name)}`}, so this row is left out.</p></div>`;
     }
     const { keys, n, figs, natFigs } = rowModel(rd, row, nat[rd.id], groups, data.figures || {});
     if (!figs) return `<div class="cv-cz-row missing" data-row="${rd.id}">${head}<p class="muted cv-note">No counts for this row.</p></div>`;
@@ -167,17 +216,17 @@ export function citizensHtml(m, data) {
       const sh = row.shares?.[k], us = nat[rd.id]?.shares?.[k];
       const sp = specs.get(`${rd.id}|${k}`);
       const chev = sp ? `<em class="${sp.ratio >= 1 ? "up" : "down"}" title="${sp.ratio.toFixed(1)}× the national share">${sp.ratio >= 1 ? "▲" : "▼"}</em>` : "";
-      return `<span class="cv-cz-k${figs[k] ? "" : " zero"}" data-k="${esc(k)}" title="${esc(label[rd.id]?.[k] || k)}: ${sh != null ? pct(sh, 1) : "–"}${us != null ? ` (SE ${pct(us, 1)})` : ""}${figs[k] ? "" : ". Rounds to no figure."}"><i style="background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}"></i>${esc(SHORT[rd.id]?.[k] || k)} <small>${sh != null ? pct(sh, 0) : "–"}</small>${chev}</span>`;
+      return `<span class="cv-cz-k${figs[k] ? "" : " zero"}" data-k="${esc(k)}" title="${esc(label[rd.id]?.[k] || k)}: ${sh != null ? pct(sh, 1) : "–"}${us != null ? ` (${CUR.cc} ${pct(us, 1)})` : ""}${figs[k] ? "" : ". Rounds to no figure."}"><i style="background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}"></i>${esc(SH(rd.id, k))} <small>${sh != null ? pct(sh, 0) : "–"}</small>${chev}</span>`;
     }).join("");
     // U.S. comparison bar (shares), aligned with the figures' order.
-    const usBar = nat[rd.id]?.shares ? `<div class="cv-cz-us" title="Sweden mix, same order"><span>SE</span><div>${keys.map((k) => {
+    const usBar = nat[rd.id]?.shares ? `<div class="cv-cz-us" title="${esc(CUR.name)} mix, same order"><span>${CUR.cc}</span><div>${keys.map((k) => {
       const s = nat[rd.id].shares[k] || 0;
-      return s > 0 ? `<i style="flex:${s};background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}" title="${esc(SHORT[rd.id]?.[k] || k)}: ${pct(s, 1)} in Sweden"></i>` : "";
+      return s > 0 ? `<i style="flex:${s};background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}" title="${esc(SH(rd.id, k))}: ${pct(s, 1)} in ${esc(CUR.name)}"></i>` : "";
     }).join("")}</div></div>` : "";
     const cap = `Each figure ≈ ${compact(per)} ${rd.noun[1]} · ${compact(row.total)} in all${rd.n && !row.figures ? " · rounded here" : ""}`;
-    const extra = rd.id === "age" && med != null ? ` · median age ${med.toFixed(1)}${usMed != null ? ` (SE ${usMed.toFixed(1)})` : ""}` : "";
+    const extra = rd.id === "age" && med != null ? ` · median age ${med.toFixed(1)}${usMed != null ? ` (${CUR.cc} ${usMed.toFixed(1)})` : ""}` : "";
     return `<div class="cv-cz-row" data-row="${rd.id}" style="--n:${n}">${head}
-      <div class="cv-figs" role="group" aria-label="${esc(rd.title)}: ${keys.filter((k) => figs[k]).map((k) => `${figs[k]} of ${n} ${SHORT[rd.id]?.[k] || k}`).join(", ")}">${cells.join("")}</div>
+      <div class="cv-figs" role="group" aria-label="${esc(rd.title)}: ${keys.filter((k) => figs[k]).map((k) => `${figs[k]} of ${n} ${SH(rd.id, k)}`).join(", ")}">${cells.join("")}</div>
       ${usBar}
       <div class="cv-cz-out" aria-live="polite" data-default="${esc(cap + extra)}">${esc(cap + extra)}</div>
       <div class="cv-cz-legend">${legend}</div>
@@ -185,24 +234,24 @@ export function citizensHtml(m, data) {
   }).join("");
 
   const unreliable = row0.reliable === false
-    ? `<p class="cv-warn">Small kommun: some cells are tiny, so read these figures as rough.</p>` : "";
+    ? `<p class="cv-warn">Small municipality: some cells are tiny, so read these figures as rough.</p>` : "";
   return `
     <div class="cv-cz-top">
-      ${chip(med, usMed, (v) => v.toFixed(1), "median age", "Median age (SCB, 31 Dec)")}
-      ${chip(ba, usBa, (v) => pct(v, 0), "have a degree", "Residents 25–64 with at least 3 years of post-secondary education (SCB)")}
-      ${chip(fb, usFb, (v) => pct(v, 0), "born abroad", "Residents born outside Sweden (SCB)")}
+      ${chip(med, usMed, (v) => v.toFixed(1), "median age", `Median age (${CUR.agency})`)}
+      ${chip(ba, usBa, (v) => pct(v, 0), "have a degree", CUR.cc === "SE" ? "Residents 25–64 with at least 3 years of post-secondary education (SCB)" : `${data.rows_x?.[CUR.cc]?.education || ""}: ${EDU_X[CUR.cc].bachelors[0]}`)}
+      ${chip(fb, usFb, (v) => pct(v, 0), "born abroad", CUR.cc === "SE" ? "Residents born outside Sweden (SCB)" : data.rows_x?.[CUR.cc]?.nativity || "Born abroad")}
     </div>
     ${great}
     ${unreliable}
     <div class="cv-cz${row0.reliable === false ? " unreliable" : ""}">${rows}</div>
-    <p class="cv-note">${esc(data.vintage || "SCB")}: occupational register, population by age, commuting and education registers. Figures are rounded (largest remainder) so each row adds up; hover or tap a figure for its share. ▲▼ = at least 1.5× or at most 0.67× the national share. Commute counts workers, not all residents.</p>`;
+    <p class="cv-note">${CUR.cc === "SE" ? `${esc(CUR.vintage)}: occupational register, population by age, commuting and education registers.` : `${esc(CUR.vintage)}: ${esc(Object.values(data.rows_x?.[CUR.cc] || {}).join("; "))}. Categories follow ${esc(CUR.name)}'s own education levels, so they line up only roughly with Sweden's.`} Figures are rounded (largest remainder) so each row adds up; hover or tap a figure for its share. ▲▼ = at least 1.5× or at most 0.67× the national share. Commute counts workers, not all residents.</p>`;
 }
 
 /** Paint the figure canvases and wire the read-outs. */
 export function mountCitizens(host, m, data) {
   if (!host || !data?.cities?.[m.city.id]) return;
   const row0 = data.cities[m.city.id];
-  const nat = data.national || {};
+  const nat = setCountry(row0, data).nat;
   const dpr = Math.min(3, Math.max(1, Math.round((devicePixelRatio || 1) * 2) / 2));
   const paintAll = () => {
     host.querySelectorAll(".cv-cz-row[data-row]").forEach((rowEl) => {
@@ -246,7 +295,7 @@ export function mountCitizens(host, m, data) {
         return;
       }
       const sh = row.shares?.[k], us = nat[rid]?.shares?.[k];
-      out.innerHTML = `${esc(sentence(rid, k, sh, us, m.city.name, rd.noun))}<small>${sh != null ? pct(sh, 1) : "–"} here${us != null ? ` · ${pct(us, 1)} in the Sweden` : ""}${row.counts?.[k] != null ? ` · ≈${compact(row.counts[k])} people` : ""}</small>`;
+      out.innerHTML = `${esc(sentence(rid, k, sh, us, m.city.name, rd.noun))}<small>${sh != null ? pct(sh, 1) : "–"} here${us != null ? ` · ${pct(us, 1)} in ${esc(CUR.name)}` : ""}${row.counts?.[k] != null ? ` · ≈${compact(row.counts[k])} people` : ""}</small>`;
       out.classList.add("on");
     };
     let pinned = null;

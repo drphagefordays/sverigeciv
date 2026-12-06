@@ -12,12 +12,14 @@ const sign = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±");
 function usd(n) {
   if (n == null || !Number.isFinite(n)) return "–";
   const a = Math.abs(n);
-  if (a >= 1e12) return `${(n / 1e12).toFixed(2)} trillion kr`;
-  if (a >= 1e9) return `${(n / 1e9).toFixed(a >= 1e10 ? 1 : 2)} billion kr`;
-  if (a >= 1e6) return `${(n / 1e6).toFixed(1)} million kr`;
-  return `${int(n)} kr`;
+  if (a >= 1e12) return `€${(n / 1e12).toFixed(2)} trillion`;
+  if (a >= 1e9) return `€${(n / 1e9).toFixed(a >= 1e10 ? 1 : 2)} billion`;
+  if (a >= 1e6) return `€${(n / 1e6).toFixed(1)} million`;
+  return `€${int(n)}`;
 }
 
+const CNAME = { SE: "Sweden", NO: "Norway", FI: "Finland", DK: "Denmark" };
+const SEK_PER_EUR = 11.4325; // Eurostat 2024 average
 const HUB_NAME = { L: "Major airport (5 M+ passengers)", M: "Large airport (1 M+)", S: "Regional airport (100,000+)", N: "Small airport" };
 
 export const tips = {
@@ -29,7 +31,7 @@ export const tips = {
     ];
     if (p.unloaded != null || p.loaded != null) lines.push(`Unloaded ${num(p.unloaded)} · loaded ${num(p.loaded)}`);
     if (p.passengers != null) lines.push(`${num(p.passengers)} ferry and cruise passengers`);
-    lines.push(muted("Trafikanalys, Sjötrafik: goods handled in Swedish ports. Placed at the main harbour."));
+    lines.push(muted(p.country ? `Eurostat port statistics (${esc(CNAME[p.country] || p.country)}): goods loaded + unloaded, passengers embarked + disembarked.` : "Trafikanalys, Sjötrafik: goods handled in Swedish ports. Placed at the main harbour."));
     return lines.join("<br>");
   },
   airport(a) {
@@ -44,18 +46,18 @@ export const tips = {
       lines.push(`<b>${num(a.enplanements)}</b> passengers in ${esc(a.year)}${ch}`);
       if (a.international != null && a.domestic != null) lines.push(`${num(a.international)} international · ${num(a.domestic)} domestic`);
     }
-    lines.push(muted("Trafikanalys/Transportstyrelsen: arriving plus departing passengers."));
+    lines.push(muted(a.country ? "Eurostat (avia_paoa): passengers carried, arriving plus departing." : "Trafikanalys/Transportstyrelsen: arriving plus departing passengers."));
     return lines.join("<br>");
   },
   fort(f, m) {
     const comp = m.data.military?.components?.find((c) => c.id === f.component);
     const name = comp?.name || FORT_KINDS[fortKind(f.component)]?.name || "Defence site";
-    const tier = { major: "Unit (förband)", base: "School or centre", site: "Staff" }[f.tier] || "";
+    const tier = f.country ? "Base" : { major: "Unit (förband)", base: "School or centre", site: "Staff" }[f.tier] || "";
     const lines = [
       `<b>${esc(f.name)}</b>${f.short ? ` ${muted(esc(f.short))}` : ""}`,
       `${esc(name)} · ${esc(tier)}${f.garrison ? ` · ${esc(f.garrison)}` : ""}`,
     ];
-    lines.push(muted("Försvarsmakten's peacetime organisation (SFS 2024:1333, bilaga 1). No per-garrison headcount is published."));
+    lines.push(muted(f.country ? `${esc(CNAME[f.country] || "")} armed forces base, from Wikidata. No headcount is published.` : "Försvarsmakten's peacetime organisation (SFS 2024:1333, bilaga 1). No per-garrison headcount is published."));
     return lines.join("<br>");
   },
   range(r, m) {
@@ -71,14 +73,15 @@ export const tips = {
     const mt = x.metrics || {};
     const lines = [`<b>${esc(x.name)}</b> ${muted(esc([x.state].filter(Boolean).join("")))}`];
     if (x.rule === "research_university") {
-      lines.push(`${esc(k)} · #${esc(x.rank)} by total costs`);
-      if (mt.total_cost_sek != null) lines.push(`${usd(mt.total_cost_sek)} total costs (${esc(mt.year)})`);
+      lines.push(mt.students != null ? `${esc(k)} · #${esc(x.rank)} in ${esc(CNAME[x.country] || "")} by students` : `${esc(k)} · #${esc(x.rank)} by total costs`);
+      if (mt.total_cost_sek != null) lines.push(`${usd(mt.total_cost_sek / SEK_PER_EUR)} total costs (${esc(mt.year)})`);
+      if (mt.students != null) lines.push(`<b>${int(mt.students)}</b> students (${esc(mt.year)})${mt.note ? ` ${muted(esc(mt.note.replace("Students: ", "")))}` : ""}`);
       if (mt.students_fte != null) lines.push(`${int(mt.students_fte)} full-time-equivalent students`);
     } else if (x.rule === "world_heritage") {
       lines.push(`UNESCO World Heritage · inscribed ${esc(mt.inscribed)}`);
       if (mt.listed_as) lines.push(muted(esc(mt.listed_as)));
     } else {
-      lines.push(`National park · #${esc(x.rank)} by area`);
+      lines.push(`National park · #${esc(x.rank)}${x.country ? ` in ${esc(CNAME[x.country] || "")}` : ""} by area`);
       if (mt.area_km2 != null) lines.push(`<b>${int(mt.area_km2)} km²</b>${mt.land_km2 != null ? ` (${int(mt.land_km2)} km² land)` : ""}`);
       if (mt.established) lines.push(`Established ${esc(mt.established)}${mt.manager ? ` · managed by ${esc(mt.manager)}` : ""}`);
     }

@@ -801,6 +801,7 @@ citizens = {"version": 1, "vintage": "SCB 2024–2025", "year": 2025, "sources":
             "rule": {"specialist_high": 1.5, "specialist_low": 0.67, "min_share": 0.01, "max_high": 4, "max_low": 2,
                      "text": "A specialist is a category whose share is at least 1.5× (up to 4 shown) or at most 0.67× (up to 2) the national share. Occupations are grouped from SSYK 2012 three-digit codes: managers = group 1; engineers = 21, 25, 311, 312, 315, 321, 351, 352; teachers & culture = 23, 26, 341–343; health & care = 22, 323–325, 532–535; office = 24, 33, 4; farming = 6, 921; construction = 71, 741, 834, 931; industry & transport = other 7 and 8, 932, 961; service = the rest. Military occupations (SSYK 0) are left out here and shown in the Encampment layer."},
             "national": {**NATROW, "specialists": []}, "cities": cit_cities}
+exec(open('/tmp/se/build/nordic_citizens.py', encoding='utf-8').read())
 W('citizens', citizens)
 
 # =====================================================================================================
@@ -890,6 +891,8 @@ catalog = [{"id": did, "name": name, "icon": f"d-{did.split('_')[0]}", "color": 
 districts = {"version": 1, "vintage": "SCB occupational register (SSYK 2012), 2024", "year": 2024, "sources": ["scb_yrke"], "rule": RULE, "catalog": catalog,
              "industries": {c: {"title": OCC_LABEL[c], "us_emp": NAT.get(c, 0)} for c in OCC_CODES if not c.startswith('000')},
              "national": {"emp": NAT_T, "avg_pay": None}, "cities": dcities, "counties": dcounties}
+COUNTRY_NAME_X = {'NO': 'Norwegian', 'FI': 'Finnish', 'DK': 'Danish'}
+exec(open('/tmp/se/build/nordic_districts.py', encoding='utf-8').read())
 W('districts', districts)
 from collections import Counter as _C
 print('badges', _C((d['badge'] or {}).get('label') for d in dcities.values() if d).most_common(15))
@@ -928,3 +931,4 @@ for r in rivers: r['rank'] = rmap[r['name']]
 world['rivers'] = rivers
 json.dump(world, open(f'{OUT}/world.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('rivers', len(rmap), 'polylines', len(rivers))
+exec(open('/tmp/se/build/nordic_layers.py', encoding='utf-8').read())

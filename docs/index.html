@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>sverigeciv — Sweden as a strategy game</title>
-  <meta name="description" content="The real Sweden drawn like a 4X strategy map: hex terrain, 290 kommuner with yields, lenses and resources, all from Swedish public data (SCB, Kolada, Valmyndigheten, Trafikanalys, MCF, SGU, Naturvårdsverket).">
+  <title>sverigeciv — Norden (Sweden, Norway, Finland, Denmark) as a strategy game</title>
+  <meta name="description" content="Sweden, Norway, Finland and Denmark drawn like a 4X strategy map: hex terrain, 1,053 municipalities with yields, lenses and resources, from the four national statistics offices (SCB, SSB, Statistics Finland, Statistics Denmark) and other public data.">
   <meta name="theme-color" content="#131e2a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23005293'/%3E%3Crect x='18' y='3' width='9' height='58' fill='%23fecb00'/%3E%3Crect x='3' y='27.5' width='58' height='9' fill='%23fecb00'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="sverigeciv">
-  <meta property="og:title" content="Sweden as a strategy-game map">
-  <meta property="og:description" content="Sweden's kommuner, län, economy and landscape drawn like a 4X strategy map, from public data. Built on usaciv by Andrej Karpathy.">
+  <meta property="og:title" content="Norden as a strategy-game map">
+  <meta property="og:description" content="The municipalities, regions, economy and landscape of Sweden, Norway, Finland and Denmark drawn like a 4X strategy map, from public data. Built on usaciv by Andrej Karpathy.">
   <meta property="og:url" content="https://drphagefordays.github.io/sverigeciv/">
   <meta property="og:image" content="https://drphagefordays.github.io/sverigeciv/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -18,13 +18,13 @@
 </head>
 <body>
   <header id="topbar">
-    <div class="brand" title="Sverige (Sweden)"><span class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:block"><g fill="#fecb00"><path d="M2 9.5 3 4l2 2.6L6.5 3 8 6.6 10 4l1 5.5z"/><path d="M13 9.5 14 4l2 2.6L17.5 3 19 6.6 21 4l1 5.5z"/><path d="M7.5 21 8.5 15.5l2 2.6L12 14.5l1.5 3.6 2-2.6 1 5.5z"/></g></svg></span><span class="brand-text">Sverige</span></div>
+    <div class="brand" title="Norden: Sweden, Norway, Finland, Denmark"><span class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#fecb00" stroke-width="1.6"/><rect x="7.2" y="3" width="3.2" height="18" fill="#fecb00"/><rect x="3" y="10.4" width="18" height="3.2" fill="#fecb00"/></svg></span><span class="brand-text">Norden</span></div>
     <div id="yields" class="yields" aria-label="National yields"></div>
     <div class="spacer"></div>
     <div class="search" role="search">
       <span class="search-ic" aria-hidden="true"></span>
-      <input id="search-input" type="search" placeholder="Search kommuner &amp; län" autocomplete="off" spellcheck="false"
-        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="Search kommuner and län (/ or Ctrl K)">
+      <input id="search-input" type="search" placeholder="Search municipalities &amp; regions" autocomplete="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="Search municipalities and regions (/ or Ctrl K)">
       <kbd class="search-kbd" aria-hidden="true">/</kbd>
     </div>
     <div id="turn" class="turn"></div>

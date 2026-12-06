@@ -1,0 +1,1309 @@
+@@NOOLD
+3001|Halden|31373|31387|31444|31730
+3002|Moss|49273|49668|50290|51240
+3003|Sarpsborg|56732|57372|58182|59038
+3004|Fredrikstad|82385|83193|83892|84444
+3005|Drammen|101386|101859|102273|103291
+3006|Kongsberg|27723|27694|27879|28793
+3007|Ringerike|30641|30835|31011|31444
+3011|Hvaler|4668|4694|4741|4762
+3012|Aremark|1325|1325|1315|1329
+3013|Marker|3595|3601|3578|3639
+3014|Indre Østfold|44792|45201|45608|46382
+3015|Skiptvet|3805|3825|3846|3886
+3016|Rakkestad|8255|8222|8312|8371
+3017|Råde|7508|7568|7633|8317
+3018|Våler (Østfold)|5736|5805|5913|6023
+3019|Vestby|18042|18290|18699|19089
+3020|Nordre Follo|59288|60034|61032|62245
+3021|Ås|20439|20439|20780|21350
+3022|Frogn|15877|15953|16084|16106
+3023|Nesodden|19616|19805|19939|20322
+3024|Bærum|127731|128233|128982|129874
+3025|Asker|94441|94915|96088|97784
+3026|Aurskog-Høland|17390|17591|17754|17945
+3027|Rælingen|18530|18730|19024|19618
+3028|Enebakk|11110|11065|11249|11392
+3029|Lørenskog|41460|42740|44693|46797
+3030|Lillestrøm|85983|86953|89095|91515
+3031|Nittedal|24249|24454|24947|25440
+3032|Gjerdrum|6890|7043|6989|7285
+3033|Ullensaker|39625|40459|41565|42866
+3034|Nes|23092|23422|23898|24283
+3035|Eidsvoll|25436|26031|26716|27338
+3036|Nannestad|14139|14637|15074|15530
+3037|Hurdal|2854|2838|2905|2944
+3038|Hole|6799|6811|6859|6888
+3039|Flå|1050|1049|1057|1097
+3040|Nesbyen|3273|3262|3273|3299
+3041|Gol|4608|4636|4667|4767
+3042|Hemsedal|2486|2546|2611|2645
+3043|Ål|4674|4648|4650|4862
+3044|Hol|4441|4434|4504|4506
+3045|Sigdal|3467|3465|3492|3479
+3046|Krødsherad|2212|2219|2189|2211
+3047|Modum|14115|14166|14273|14527
+3048|Øvre Eiker|19423|19709|20044|20495
+3049|Lier|26811|27118|27584|28167
+3050|Flesberg|2688|2713|2720|2737
+3051|Rollag|1390|1386|1370|1366
+3052|Nore og Uvdal|2439|2412|2455|2486
+3053|Jevnaker|6852|6867|6908|6990
+3054|Lunner|9048|9062|9144|9307
+0301|Oslo|693494|697010|699827|709037
+3401|Kongsvinger|17829|17851|17949|17966
+3403|Hamar|31369|31509|31999|32382
+3405|Lillehammer|28345|28493|28425|28560
+3407|Gjøvik|30560|30395|30267|30563
+3411|Ringsaker|34768|34897|35073|35475
+3412|Løten|7674|7625|7715|7836
+3413|Stange|21064|21072|21156|21356
+3414|Nord-Odal|5016|5038|5016|5010
+3415|Sør-Odal|7905|7914|7978|8069
+3416|Eidskog|6106|6099|6032|6028
+3417|Grue|4612|4545|4548|4572
+3418|Åsnes|7203|7227|7211|7267
+3419|Våler (Innlandet)|3662|3587|3597|3625
+3420|Elverum|21254|21292|21435|21568
+3421|Trysil|6627|6580|6603|6582
+3422|Åmot|4356|4338|4195|4213
+3423|Stor-Elvdal|2419|2378|2318|2281
+3424|Rendalen|1780|1741|1722|1769
+3425|Engerdal|1268|1250|1253|1328
+3426|Tolga|1562|1563|1551|1555
+3427|Tynset|5578|5537|5581|5628
+3428|Alvdal|2432|2405|2445|2493
+3429|Folldal|1545|1518|1530|1519
+3430|Os|1891|1870|1855|1844
+3431|Dovre|2553|2512|2498|2466
+3432|Lesja|1975|1980|1986|1966
+3433|Skjåk|2197|2183|2151|2147
+3434|Lom|2228|2204|2211|2212
+3435|Vågå|3570|3564|3591|3532
+3436|Nord-Fron|5723|5705|5628|5589
+3437|Sel|5739|5592|5531|5567
+3438|Sør-Fron|3119|3064|3064|3240
+3439|Ringebu|4392|4408|4385|4416
+3440|Øyer|5100|5093|5082|5161
+3441|Gausdal|6106|6023|6079|6129
+3442|Østre Toten|14973|14871|14827|14896
+3443|Vestre Toten|13427|13459|13572|13635
+3446|Gran|13630|13611|13633|13568
+3447|Søndre Land|5617|5579|5535|5564
+3448|Nordre Land|6633|6581|6577|6527
+3449|Sør-Aurdal|2954|2904|2889|2866
+3450|Etnedal|1279|1257|1256|1239
+3451|Nord-Aurdal|6413|6360|6354|6401
+3452|Vestre Slidre|2125|2120|2111|2091
+3453|Øystre Slidre|3229|3236|3252|3291
+3454|Vang|1578|1573|1587|1636
+3801|Horten|27351|27510|27502|27682
+3802|Holmestrand|24699|25011|25681|26206
+3803|Tønsberg|56293|57026|57794|58561
+3804|Sandefjord|63764|64345|64943|65574
+3805|Larvik|47204|47499|47777|48246
+3806|Porsgrunn|36397|36526|36624|37056
+3807|Skien|54942|55144|55513|55924
+3808|Notodden|13049|12994|13029|13025
+3811|Færder|26730|26957|27165|27286
+3812|Siljan|2340|2347|2349|2375
+3813|Bamble|14061|14014|14056|14172
+3814|Kragerø|10380|10416|10351|10413
+3815|Drangedal|4060|4071|4093|4091
+3816|Nome|6515|6488|6494|6559
+3817|Midt-Telemark|10444|10461|10539|10735
+3818|Tinn|5691|5604|5512|5546
+3819|Hjartdal|1573|1561|1562|1588
+3820|Seljord|2888|2900|2889|2939
+3821|Kviteseid|2403|2430|2452|2427
+3822|Nissedal|1448|1430|1414|1442
+3823|Fyresdal|1287|1228|1198|1224
+3824|Tokke|2201|2164|2140|2198
+3825|Vinje|3676|3756|3755|3832
+4201|Risør|6809|6762|6735|6806
+4202|Grimstad|23544|23891|24017|24587
+4203|Arendal|44999|45065|45509|45891
+4204|Kristiansand|111633|112588|113737|115569
+4205|Lindesnes|23046|23055|23147|23479
+4206|Farsund|9691|9645|9622|9860
+4207|Flekkefjord|9028|9027|9048|9216
+4211|Gjerstad|2428|2430|2427|2421
+4212|Vegårshei|2097|2128|2131|2143
+4213|Tvedestrand|6053|6067|6115|6184
+4214|Froland|5951|6004|6098|6174
+4215|Lillesand|11074|11180|11279|11419
+4216|Birkenes|5226|5274|5342|5390
+4217|Åmli|1836|1822|1801|1786
+4218|Iveland|1331|1335|1323|1344
+4219|Evje og Hornnes|3634|3619|3653|3904
+4220|Bygland|1162|1142|1134|1136
+4221|Valle|1164|1169|1169|1180
+4222|Bykle|965|930|935|995
+4223|Vennesla|14774|14935|15123|15294
+4224|Åseral|932|927|912|911
+4225|Lyngdal|10365|10464|10480|10751
+4226|Hægebostad|1680|1690|1704|1750
+4227|Kvinesdal|5987|5922|5883|6024
+4228|Sirdal|1822|1772|1810|1837
+1101|Eigersund|14811|14787|14860|15011
+1103|Stavanger|143574|144147|144699|146011
+1106|Haugesund|37357|37323|37444|37855
+1108|Sandnes|79537|80450|81305|82548
+1111|Sokndal|3280|3257|3281|3324
+1112|Lund|3202|3174|3178|3206
+1114|Bjerkreim|2787|2791|2789|2848
+1119|Hå|18991|19120|19296|19649
+1120|Klepp|19588|19848|20163|20615
+1121|Time|18916|19106|19353|19781
+1122|Gjesdal|12002|12064|12131|12302
+1124|Sola|27153|27457|27568|28315
+1127|Randaberg|11221|11315|11454|11671
+1130|Strand|12968|13070|13268|13474
+1133|Hjelmeland|2574|2580|2534|2619
+1134|Suldal|3804|3809|3784|3815
+1135|Sauda|4595|4561|4525|4543
+1144|Kvitsøy|517|507|523|535
+1145|Bokn|852|859|855|868
+1146|Tysvær|11065|11178|11283|11405
+1149|Karmøy|42186|42345|42541|42903
+1151|Utsira|198|192|188|208
+1160|Vindafjord|8714|8705|8775|8844
+4601|Bergen|283929|285601|286930|289330
+4602|Kinn|17207|17160|17131|17179
+4611|Etne|4062|4053|4043|4073
+4612|Sveio|5766|5798|5775|5732
+4613|Bømlo|11957|11953|12061|12132
+4614|Stord|18759|18861|18919|19098
+4615|Fitjar|3189|3147|3117|3181
+4616|Tysnes|2869|2924|2883|2910
+4617|Kvinnherad|13071|13039|13017|13058
+4618|Ullensvang|11048|11002|10881|11148
+4619|Eidfjord|906|903|937|962
+4620|Ulvik|1080|1061|1051|1056
+4621|Voss|15740|15787|15875|16144
+4622|Kvam|8457|8461|8497|8531
+4623|Samnanger|2485|2504|2501|2495
+4624|Bjørnafjorden|24908|25049|25213|25596
+4625|Austevoll|5236|5276|5283|5297
+4626|Øygarden|38316|38664|39032|39368
+4627|Askøy|29553|29594|29816|29989
+4628|Vaksdal|3977|3918|3867|3875
+4629|Modalen|388|376|378|380
+4630|Osterøy|8098|8080|8131|8152
+4631|Alver|29224|29337|29593|29920
+4632|Austrheim|2870|2860|2889|2856
+4633|Fedje|548|525|502|513
+4634|Masfjorden|1691|1660|1629|1654
+4635|Gulen|2297|2272|2230|2228
+4636|Solund|802|786|768|756
+4637|Hyllestad|1328|1294|1290|1268
+4638|Høyanger|4101|4049|3965|3949
+4639|Vik|2635|2611|2560|2561
+4640|Sogndal|11847|11938|12097|12198
+4641|Aurland|1781|1777|1766|1775
+4642|Lærdal|2126|2129|2117|2129
+4643|Årdal|5193|5170|5204|5172
+4644|Luster|5174|5189|5246|5302
+4645|Askvoll|3011|2991|2951|2949
+4646|Fjaler|2802|2885|2901|2913
+4647|Sunnfjord|22030|22020|22116|22215
+4648|Bremanger|3629|3597|3521|3482
+4649|Stad|9457|9517|9527|9543
+4650|Gloppen|5854|5885|5875|5892
+4651|Stryn|7130|7118|7207|7244
+1505|Kristiansund|24179|24099|24013|24159
+1506|Molde|31967|31870|32002|32446
+1507|Ålesund|66258|66670|67114|67520
+1511|Vanylven|3117|3083|3045|3013
+1514|Sande|2461|2445|2422|2442
+1515|Herøy (Møre og Romsdal)|8900|8858|8765|8842
+1516|Ulstein|8571|8575|8557|8797
+1517|Hareid|5175|5140|5126|5159
+1520|Ørsta|10825|10830|10833|10929
+1525|Stranda|4523|4482|4467|4421
+1528|Sykkylven|7625|7596|7558|7630
+1531|Sula|9310|9409|9547|9636
+1532|Giske|8462|8506|8597|8692
+1535|Vestnes|6532|6958|6936|7051
+1539|Rauma|7468|7026|7019|7046
+1547|Aukra|3509|3522|3518|3654
+1554|Averøy|5788|5808|5828|5872
+1557|Gjemnes|2629|2658|2669|2669
+1560|Tingvoll|3025|2985|2960|3031
+1563|Sunndal|7036|6956|6932|7110
+1566|Surnadal|5920|5872|5849|5912
+1573|Smøla|2150|2128|2120|2158
+1576|Aure|3507|3468|3384|3381
+1577|Volda|10473|10781|10809|10960
+1578|Fjord|2549|2502|2491|2494
+1579|Hustadvika|13279|13317|13287|13341
+5001|Trondheim|205163|207595|210496|212660
+5006|Steinkjer|24357|24152|24004|23955
+5007|Namsos|15230|15096|15001|14923
+5014|Frøya|5151|5204|5265|5391
+5020|Osen|948|925|904|904
+5021|Oppdal|7001|6981|7066|7256
+5022|Rennebu|2486|2454|2443|2481
+5025|Røros|5581|5550|5572|5598
+5026|Holtålen|1981|1968|1953|1997
+5027|Midtre Gauldal|6238|6243|6120|6133
+5028|Melhus|16733|16949|17123|17340
+5029|Skaun|8325|8367|8360|8441
+5031|Malvik|14148|14334|14425|14662
+5032|Selbu|4062|4069|4090|4144
+5033|Tydal|769|759|750|753
+5034|Meråker|2422|2413|2399|2426
+5035|Stjørdal|24145|24283|24287|24541
+5036|Frosta|2627|2609|2608|2645
+5037|Levanger|20164|20170|20171|20344
+5038|Verdal|14948|14986|14955|15002
+5041|Snåase|2063|2054|2033|2021
+5042|Lierne|1355|1328|1309|1295
+5043|Raarvihke|461|459|441|429
+5044|Namsskogan|843|846|818|814
+5045|Grong|2359|2347|2287|2296
+5046|Høylandet|1231|1215|1193|1216
+5047|Overhalla|3884|3865|3817|3873
+5049|Flatanger|1103|1100|1101|1108
+5052|Leka|557|563|570|582
+5053|Inderøy|6816|6764|6794|6841
+5054|Indre Fosen|10084|9948|9899|9977
+5055|Heim|5963|5941|5884|5880
+5056|Hitra|5050|5140|5156|5281
+5057|Ørland|10323|10306|10371|10472
+5058|Åfjord|4288|4271|4252|4252
+5059|Orkland|18217|18300|18502|18690
+5060|Nærøysund|9623|9581|9732|9890
+5061|Rindal|2003|1989|1980|1957
+1804|Bodø|52357|52560|52803|53259
+1806|Narvik|21845|21661|21530|21515
+1811|Bindal|1426|1397|1406|1391
+1812|Sømna|1975|1990|1981|1970
+1813|Brønnøy|7917|7803|7777|7787
+1815|Vega|1200|1182|1175|1219
+1816|Vevelstad|462|465|462|454
+1818|Herøy (Nordland)|1777|1793|1825|1839
+1820|Alstahaug|7447|7394|7333|7300
+1822|Leirfjord|2294|2278|2257|2270
+1824|Vefsn|13278|13268|13233|13342
+1825|Grane|1482|1453|1461|1454
+1826|Aarborte|1297|1267|1273|1278
+1827|Dønna|1371|1371|1369|1391
+1828|Nesna|1761|1701|1698|1783
+1832|Hemnes|4454|4428|4420|4459
+1833|Rana|26184|26083|26092|25980
+1834|Lurøy|1890|1876|1869|1852
+1835|Træna|435|442|450|444
+1836|Rødøy|1213|1206|1153|1139
+1837|Meløy|6288|6247|6214|6212
+1838|Gildeskål|1950|1920|1894|1928
+1839|Beiarn|1017|999|1012|1027
+1840|Saltdal|4671|4632|4617|4650
+1841|Fauske|9739|9640|9603|9572
+1845|Sørfold|1926|1912|1869|1845
+1848|Steigen|2608|2586|2591|2665
+1851|Lødingen|2034|2003|1976|1985
+1853|Evenes|1348|1324|1334|1310
+1856|Røst|498|488|469|469
+1857|Værøy|728|698|678|688
+1859|Flakstad|1272|1238|1216|1220
+1860|Vestvågøy|11433|11521|11566|11551
+1865|Vågan|9608|9670|9724|9736
+1866|Hadsel|8061|8065|8107|8184
+1867|Bø|2569|2576|2565|2584
+1868|Øksnes|4410|4416|4458|4533
+1870|Sortland|10566|10514|10468|10561
+1871|Andøy|4663|4588|4572|4577
+1874|Moskenes|1015|989|982|979
+1875|Hábmer|2766|2701|2708|2682
+5401|Tromsø|76974|77095|77544|77992
+5402|Harstad|24703|24738|24804|24903
+5403|Alta|20789|20847|21144|21317
+5404|Vardø|2029|1959|1897|1933
+5405|Vadsø|5788|5642|5568|5593
+5406|Hammerfest|11448|11331|11274|11310
+5411|Kvæfjord|2839|2822|2789|2866
+5412|Dielddanuorri|4216|4209|4201|4206
+5413|Ibestad|1361|1320|1289|1279
+5414|Gratangen|1091|1092|1070|1079
+5415|Loabák|1034|1020|970|983
+5416|Bardu|4005|3959|3993|3949
+5417|Salangen|2146|2089|2087|2048
+5418|Målselv|6640|6609|6599|6782
+5419|Sørreisa|3464|3465|3414|3428
+5420|Dyrøy|1083|1063|1068|1056
+5421|Senja|14851|14725|14738|14851
+5422|Balsfjord|5559|5559|5576|5517
+5423|Karlsøy|2200|2172|2179|2171
+5424|Lyngen|2794|2773|2729|2714
+5425|Storfjord|1829|1831|1836|1836
+5426|Gáivuotna|2071|2072|2012|2000
+5427|Skjervøy|2927|2893|2804|2790
+5428|Nordreisa|4861|4812|4746|4772
+5429|Kvænangen|1191|1166|1159|1118
+5430|Guovdageaidnu|2910|2920|2877|2847
+5432|Loppa|888|860|859|862
+5433|Hasvik|1005|983|964|970
+5434|Måsøy|1225|1197|1162|1119
+5435|Nordkapp|3162|3075|2947|2932
+5436|Porsanger|3998|3921|3904|3863
+5437|Kárásjohka|2628|2641|2584|2543
+5438|Lebesby|1290|1271|1221|1226
+5439|Gamvik|1132|1097|1057|1054
+5440|Berlevåg|957|928|906|908
+5441|Deatnu|2918|2829|2821|2804
+5442|Unjárga|926|880|854|864
+5443|Båtsfjord|2221|2200|2165|2117
+5444|Sør-Varanger|10158|10103|9925|9850
+@@NONEW
+3101|Halden|Halden
+3103|Moss|Moss
+3105|Sarpsborg|Sarpsborg
+3107|Fredrikstad|Fredrikstad
+3110|Hvaler|Hvaler
+3112|Råde|Råde
+3114|Våler (Østfold)|Våler (Østfold)
+3116|Skiptvet|Skiptvet
+3118|Indre Østfold|Indre Østfold
+3120|Rakkestad|Rakkestad
+3122|Marker|Marker
+3124|Aremark|Aremark
+3201|Bærum|Bærum
+3203|Asker|Asker
+3205|Lillestrøm|Lillestrøm
+3207|Nordre Follo|Nordre Follo
+3209|Ullensaker|Ullensaker
+3212|Nesodden|Nesodden
+3214|Frogn|Frogn
+3216|Vestby|Vestby
+3218|Ås|Ås
+3220|Enebakk|Enebakk
+3222|Lørenskog|Lørenskog
+3224|Rælingen|Rælingen
+3226|Aurskog-Høland|Aurskog-Høland
+3228|Nes|Nes
+3230|Gjerdrum|Gjerdrum
+3232|Nittedal|Nittedal
+3234|Lunner|Lunner
+3236|Jevnaker|Jevnaker
+3238|Nannestad|Nannestad
+3240|Eidsvoll|Eidsvoll
+3242|Hurdal|Hurdal
+3001|Halden|Halden (2020-2023)
+3002|Moss|Moss (2020-2023)
+3003|Sarpsborg|Sarpsborg (2020-2023)
+3004|Fredrikstad|Fredrikstad (2020-2023)
+3005|Drammen|Drammen (2020-2023)
+3006|Kongsberg|Kongsberg (2020-2023)
+3007|Ringerike|Ringerike (2020-2023)
+3011|Hvaler|Hvaler (2020-2023)
+3012|Aremark|Aremark (2020-2023)
+3013|Marker|Marker (2020-2023)
+3014|Indre Østfold|Indre Østfold (2020-2023)
+3015|Skiptvet|Skiptvet (2020-2023)
+3016|Rakkestad|Rakkestad (2020-2023)
+3017|Råde|Råde (2020-2023)
+3018|Våler (Østfold)|Våler (Viken) (2020-2023)
+3019|Vestby|Vestby (2020-2023)
+3020|Nordre Follo|Nordre Follo (2020-2023)
+3021|Ås|Ås (2020-2023)
+3022|Frogn|Frogn (2020-2023)
+3023|Nesodden|Nesodden (2020-2023)
+3024|Bærum|Bærum (2020-2023)
+3025|Asker|Asker (2020-2023)
+3026|Aurskog-Høland|Aurskog-Høland (2020-2023)
+3027|Rælingen|Rælingen (2020-2023)
+3028|Enebakk|Enebakk (2020-2023)
+3029|Lørenskog|Lørenskog (2020-2023)
+3030|Lillestrøm|Lillestrøm (2020-2023)
+3031|Nittedal|Nittedal (2020-2023)
+3032|Gjerdrum|Gjerdrum (2020-2023)
+3033|Ullensaker|Ullensaker (2020-2023)
+3034|Nes|Nes (2020-2023)
+3035|Eidsvoll|Eidsvoll (2020-2023)
+3036|Nannestad|Nannestad (2020-2023)
+3037|Hurdal|Hurdal (2020-2023)
+3038|Hole|Hole (2020-2023)
+3039|Flå|Flå (2020-2023)
+3040|Nesbyen|Nesbyen (2020-2023)
+3041|Gol|Gol (2020-2023)
+3042|Hemsedal|Hemsedal (2020-2023)
+3043|Ål|Ål (2020-2023)
+3044|Hol|Hol (2020-2023)
+3045|Sigdal|Sigdal (2020-2023)
+3046|Krødsherad|Krødsherad (2020-2023)
+3047|Modum|Modum (2020-2023)
+3048|Øvre Eiker|Øvre Eiker (2020-2023)
+3049|Lier|Lier (2020-2023)
+3050|Flesberg|Flesberg (2020-2023)
+3051|Rollag|Rollag (2020-2023)
+3052|Nore og Uvdal|Nore og Uvdal (2020-2023)
+3053|Jevnaker|Jevnaker (2020-2023)
+3054|Lunner|Lunner (2020-2023)
+0101|Halden (-2019)|Halden (-2019)
+0102|Sarpsborg (-1991)|Sarpsborg (-1991)
+0103|Fredrikstad (-1993)|Fredrikstad (-1993)
+0104|Moss (-2019)|Moss (-2019)
+0105|Sarpsborg|Sarpsborg (1992-2019)
+0106|Fredrikstad|Fredrikstad (1994-2019)
+0111|Hvaler (-2019)|Hvaler (-2019)
+0113|Borge (-1993)|Borge (-1993)
+0114|Varteig (-1991)|Varteig (-1991)
+0115|Skjeberg (-1991)|Skjeberg (-1991)
+0116|Berg  (-1966)|Berg  (-1966)
+0117|Idd (-1966)|Idd (-1966)
+0118|Aremark (-2019)|Aremark (-2019)
+0119|Marker|Marker (1964-2019)
+0121|Rømskog (-2019)|Rømskog (-2019)
+0122|Trøgstad (-2019)|Trøgstad (-2019)
+0123|Spydeberg (-2019)|Spydeberg (-2019)
+0124|Askim (-2019)|Askim (-2019)
+0125|Eidsberg (-2019)|Eidsberg (-2019)
+0127|Skiptvet (-2019)|Skiptvet (-2019)
+0128|Rakkestad (-2019)|Rakkestad (-2019)
+0130|Tune (-1991)|Tune (-1991)
+0131|Rolvsøy|Rolvsøy (1911-1993)
+0133|Kråkerøy|Kråkerøy (1908-1993)
+0134|Onsøy (-1993)|Onsøy (-1993)
+0135|Råde (-2019)|Råde (-2019)
+0136|Rygge (-2019)|Rygge (-2019)
+0137|Våler (Østfold) (-2019)|Våler (Østfold) (-2019)
+0138|Hobøl (-2019)|Hobøl (-2019)
+0199|Uoppgitt kommune Østfold|Uoppgitt kommune Østfold
+0211|Vestby (-2019)|Vestby (-2019)
+0213|Ski|Ski (1931-2019)
+0214|Ås (-2019)|Ås (-2019)
+0215|Frogn (-2019)|Frogn (-2019)
+0216|Nesodden (-2019)|Nesodden (-2019)
+0217|Oppegård|Oppegård (1915-2019)
+0219|Bærum (-2019)|Bærum (-2019)
+0220|Asker (-2019)|Asker (-2019)
+0221|Aurskog-Høland|Aurskog-Høland (1966-2019)
+0226|Sørum (-2019)|Sørum (-2019)
+0227|Fet (-2019)|Fet (-2019)
+0228|Rælingen|Rælingen (1929-2019)
+0229|Enebakk (-2019)|Enebakk (-2019)
+0230|Lørenskog|Lørenskog (1908-2019)
+0231|Skedsmo (-2019)|Skedsmo (-2019)
+0233|Nittedal (-2019)|Nittedal (-2019)
+0234|Gjerdrum (-2019)|Gjerdrum (-2019)
+0235|Ullensaker (-2019)|Ullensaker (-2019)
+0236|Nes (Akershus) (-2019)|Nes (Akershus) (-2019)
+0237|Eidsvoll (-2019)|Eidsvoll (-2019)
+0238|Nannestad (-2019)|Nannestad (-2019)
+0239|Hurdal (-2019)|Hurdal (-2019)
+0299|Uoppgitt kommune Akershus|Uoppgitt kommune Akershus
+0301|Oslo|Oslo - Oslove
+0399|Uoppgitt komm. Oslo|Uoppgitt komm. Oslo
+3301|Drammen|Drammen
+3303|Kongsberg|Kongsberg
+3305|Ringerike|Ringerike
+3310|Hole|Hole
+3312|Lier|Lier
+3314|Øvre Eiker|Øvre Eiker
+3316|Modum|Modum
+3318|Krødsherad|Krødsherad
+3320|Flå|Flå
+3322|Nesbyen|Nesbyen
+3324|Gol|Gol
+3326|Hemsedal|Hemsedal
+3328|Ål|Ål
+3330|Hol|Hol
+3332|Sigdal|Sigdal
+3334|Flesberg|Flesberg
+3336|Rollag|Rollag
+3338|Nore og Uvdal|Nore og Uvdal
+3401|Kongsvinger|Kongsvinger
+3403|Hamar|Hamar
+3405|Lillehammer|Lillehammer
+3407|Gjøvik|Gjøvik
+3411|Ringsaker|Ringsaker
+3412|Løten|Løten
+3413|Stange|Stange
+3414|Nord-Odal|Nord-Odal
+3415|Sør-Odal|Sør-Odal
+3416|Eidskog|Eidskog
+3417|Grue|Grue
+3418|Åsnes|Åsnes
+3419|Våler (Innlandet)|Våler (Innlandet)
+3420|Elverum|Elverum
+3421|Trysil|Trysil
+3422|Åmot|Åmot
+3423|Stor-Elvdal|Stor-Elvdal
+3424|Rendalen|Rendalen
+3425|Engerdal|Engerdal
+3426|Tolga|Tolga
+3427|Tynset|Tynset
+3428|Alvdal|Alvdal
+3429|Folldal|Folldal
+3430|Os|Os
+3431|Dovre|Dovre
+3432|Lesja|Lesja
+3433|Skjåk|Skjåk
+3434|Lom|Lom
+3435|Vågå|Vågå
+3436|Nord-Fron|Nord-Fron
+3437|Sel|Sel
+3438|Sør-Fron|Sør-Fron
+3439|Ringebu|Ringebu
+3440|Øyer|Øyer
+3441|Gausdal|Gausdal
+3442|Østre Toten|Østre Toten
+3443|Vestre Toten|Vestre Toten
+3446|Gran|Gran
+3447|Søndre Land|Søndre Land
+3448|Nordre Land|Nordre Land
+3449|Sør-Aurdal|Sør-Aurdal
+3450|Etnedal|Etnedal
+3451|Nord-Aurdal|Nord-Aurdal
+3452|Vestre Slidre|Vestre Slidre
+3453|Øystre Slidre|Øystre Slidre
+3454|Vang|Vang
+0401|Hamar (-1991)|Hamar (-1991)
+0402|Kongsvinger (-2019)|Kongsvinger (-2019)
+0403|Hamar|Hamar (1992-2019)
+0412|Ringsaker (-2019)|Ringsaker (-2019)
+0414|Vang (-1991)|Vang (-1991)
+0415|Løten (-2019)|Løten (-2019)
+0417|Stange (-2019)|Stange (-2019)
+0418|Nord-Odal (-2019)|Nord-Odal (-2019)
+0419|Sør-Odal (-2019)|Sør-Odal (-2019)
+0420|Eidskog (-2019)|Eidskog (-2019)
+0423|Grue (-2019)|Grue (-2019)
+0425|Åsnes (-2019)|Åsnes (-2019)
+0426|Våler (Hedmark) (-2019)|Våler (Hedmark) (-2019)
+0427|Elverum (-2019)|Elverum (-2019)
+0428|Trysil (-2019)|Trysil (-2019)
+0429|Åmot (-2019)|Åmot (-2019)
+0430|Stor-Elvdal (-2019)|Stor-Elvdal (-2019)
+0432|Rendalen|Rendalen (1965-2019)
+0434|Engerdal|Engerdal (1911-2019)
+0435|Tolga-Os|Tolga-Os (1966-1975)
+0436|Tolga (-2019)|Tolga (-2019)
+0437|Tynset (-2019)|Tynset (-2019)
+0438|Alvdal (-2019)|Alvdal (-2019)
+0439|Folldal|Folldal (1914-2019)
+0441|Os (Hedmark)|Os (Hedmark) (1976-2019)
+0499|Uoppgitt kommune Hedmark|Uoppgitt kommune Hedmark
+0501|Lillehammer (-2019)|Lillehammer (-2019)
+0502|Gjøvik (-2019)|Gjøvik (-2019)
+0511|Dovre (-2019)|Dovre (-2019)
+0512|Lesja (-2019)|Lesja (-2019)
+0513|Skjåk (-2019)|Skjåk (-2019)
+0514|Lom (-2019)|Lom (-2019)
+0515|Vågå (-2019)|Vågå (-2019)
+0516|Nord-Fron|Nord-Fron (1977-2019)
+0517|Sel|Sel (1908-2019)
+0518|Fron|Fron (1966-1976)
+0519|Sør-Fron (-2019)|Sør-Fron (-2019)
+0520|Ringebu (-2019)|Ringebu (-2019)
+0521|Øyer (-2019)|Øyer (-2019)
+0522|Gausdal|Gausdal (1962-2019)
+0528|Østre Toten (-2019)|Østre Toten (-2019)
+0529|Vestre Toten (-2019)|Vestre Toten (-2019)
+0532|Jevnaker (-2019)|Jevnaker (-2019)
+0533|Lunner (-2019)|Lunner (-2019)
+0534|Gran (-2019)|Gran (-2019)
+0536|Søndre Land (-2019)|Søndre Land (-2019)
+0538|Nordre Land (-2019)|Nordre Land (-2019)
+0540|Sør-Aurdal (-2019)|Sør-Aurdal (-2019)
+0541|Etnedal (-2019)|Etnedal (-2019)
+0542|Nord-Aurdal (-2019)|Nord-Aurdal (-2019)
+0543|Vestre Slidre (-2019)|Vestre Slidre (-2019)
+0544|Øystre Slidre (-2019)|Øystre Slidre (-2019)
+0545|Vang (-2019)|Vang (-2019)
+0599|Uoppgitt kommune Oppland|Uoppgitt kommune Oppland
+3801|Horten|Horten (2020-2023)
+3802|Holmestrand|Holmestrand (2020-2023)
+3803|Tønsberg|Tønsberg (2020-2023)
+3804|Sandefjord|Sandefjord (2020-2023)
+3805|Larvik|Larvik (2020-2023)
+3806|Porsgrunn|Porsgrunn (2020-2023)
+3807|Skien|Skien (2020-2023)
+3808|Notodden|Notodden (2020-2023)
+3811|Færder|Færder (2020-2023)
+3812|Siljan|Siljan (2020-2023)
+3813|Bamble|Bamble (2020-2023)
+3814|Kragerø|Kragerø (2020-2023)
+3815|Drangedal|Drangedal (2020-2023)
+3816|Nome|Nome (2020-2023)
+3817|Midt-Telemark|Midt-Telemark (2020-2023)
+3818|Tinn|Tinn (2020-2023)
+3819|Hjartdal|Hjartdal (2020-2023)
+3820|Seljord|Seljord (2020-2023)
+3821|Kviteseid|Kviteseid (2020-2023)
+3822|Nissedal|Nissedal (2020-2023)
+3823|Fyresdal|Fyresdal (2020-2023)
+3824|Tokke|Tokke (2020-2023)
+3825|Vinje|Vinje (2020-2023)
+0601|Ringerike|Ringerike (1964-1976)
+0602|Drammen (-2019)|Drammen (-2019)
+0604|Kongsberg (-2019)|Kongsberg (-2019)
+0605|Ringerike|Ringerike (1977-2019)
+0612|Hole|Hole (1977-2019)
+0615|Flå (-2019)|Flå (-2019)
+0616|Nes (Buskerud) (-2019)|Nes (Buskerud) (-2019)
+0617|Gol (-2019)|Gol (-2019)
+0618|Hemsedal (-2019)|Hemsedal (-2019)
+0619|Ål (-2019)|Ål (-2019)
+0620|Hol (-2019)|Hol (-2019)
+0621|Sigdal (-2019)|Sigdal (-2019)
+0622|Krødsherad (-2019)|Krødsherad (-2019)
+0623|Modum (-2019)|Modum (-2019)
+0624|Øvre Eiker (-2019)|Øvre Eiker (-2019)
+0625|Nedre Eiker (-2019)|Nedre Eiker (-2019)
+0626|Lier (-2019)|Lier (-2019)
+0627|Røyken (-2019)|Røyken (-2019)
+0628|Hurum (-2019)|Hurum (-2019)
+0631|Flesberg (-2019)|Flesberg (-2019)
+0632|Rollag (-2019)|Rollag (-2019)
+0633|Nore og Uvdal|Nore og Uvdal (1962-2019)
+0699|Uoppgitt kommune Buskerud|Uoppgitt kommune Buskerud
+3901|Horten|Horten
+3903|Holmestrand|Holmestrand
+3905|Tønsberg|Tønsberg
+3907|Sandefjord|Sandefjord
+3909|Larvik|Larvik
+3911|Færder|Færder
+4001|Porsgrunn|Porsgrunn
+4003|Skien|Skien
+4005|Notodden|Notodden
+4010|Siljan|Siljan
+4012|Bamble|Bamble
+4014|Kragerø|Kragerø
+4016|Drangedal|Drangedal
+4018|Nome|Nome
+4020|Midt-Telemark|Midt-Telemark
+4022|Seljord|Seljord
+4024|Hjartdal|Hjartdal
+4026|Tinn|Tinn
+4028|Kviteseid|Kviteseid
+4030|Nissedal|Nissedal
+4032|Fyresdal|Fyresdal
+4034|Tokke|Tokke
+4036|Vinje|Vinje
+0701|Horten|Horten (2002-2019)
+0702|Holmestrand (-2017)|Holmestrand (-2017)
+0703|Horten (-1987)|Horten (-1987)
+0704|Tønsberg|Tønsberg (1988-2019)
+0705|Tønsberg (-1987)|Tønsberg (-1987)
+0706|Sandefjord (-2016)|Sandefjord (-2016)
+0707|Larvik (-1987)|Larvik (-1987)
+0708|Stavern|Stavern (1944-1987)
+0709|Larvik|Larvik (1988-2017)
+0710|Sandefjord|Sandefjord (2017-2019)
+0711|Svelvik|Svelvik (1964-2019)
+0712|Larvik|Larvik (2018-2019)
+0713|Sande (Vestfold) (-2019)|Sande (Vestfold) (-2019)
+0714|Hof (-2017)|Hof (-2017)
+0715|Holmestrand|Holmestrand (2018-2019)
+0716|Re|Re (2002-2019)
+0717|Borre (-1987)|Borre (-1987)
+0718|Ramnes (-2001)|Ramnes (-2001)
+0719|Andebu (-2016)|Andebu (-2016)
+0720|Stokke (-2016)|Stokke (-2016)
+0721|Sem (-1987)|Sem (-1987)
+0722|Nøtterøy (-2017)|Nøtterøy (-2017)
+0723|Tjøme (-2017)|Tjøme (-2017)
+0724|Sandar (-1967)|Sandar (-1967)
+0725|Tjølling (-1987)|Tjølling (-1987)
+0726|Brunlanes (-1987)|Brunlanes (-1987)
+0727|Hedrum (-1987)|Hedrum (-1987)
+0728|Lardal (-2017)|Lardal (-2017)
+0729|Færder|Færder (2018-2019)
+0799|Uoppgitt kommune Vestfold|Uoppgitt kommune Vestfold
+0805|Porsgrunn (-2019)|Porsgrunn (-2019)
+0806|Skien (-2019)|Skien (-2019)
+0807|Notodden|Notodden (1913-2019)
+0811|Siljan (-2019)|Siljan (-2019)
+0814|Bamble (-2019)|Bamble (-2019)
+0815|Kragerø|Kragerø (1960-2019)
+0817|Drangedal (-2019)|Drangedal (-2019)
+0819|Nome|Nome (1964-2019)
+0821|Bø (Telemark) (-2019)|Bø (Telemark) (-2019)
+0822|Sauherad (-2019)|Sauherad (-2019)
+0826|Tinn (-2019)|Tinn (-2019)
+0827|Hjartdal (-2019)|Hjartdal (-2019)
+0828|Seljord (-2019)|Seljord (-2019)
+0829|Kviteseid (-2019)|Kviteseid (-2019)
+0830|Nissedal (-2019)|Nissedal (-2019)
+0831|Fyresdal (-2019)|Fyresdal (-2019)
+0833|Tokke|Tokke (1964-2019)
+0834|Vinje (-2019)|Vinje (-2019)
+0899|Uoppgitt kommune Telemark|Uoppgitt kommune Telemark
+4201|Risør|Risør
+4202|Grimstad|Grimstad
+4203|Arendal|Arendal
+4204|Kristiansand|Kristiansand
+4205|Lindesnes|Lindesnes
+4206|Farsund|Farsund
+4207|Flekkefjord|Flekkefjord
+4211|Gjerstad|Gjerstad
+4212|Vegårshei|Vegårshei
+4213|Tvedestrand|Tvedestrand
+4214|Froland|Froland
+4215|Lillesand|Lillesand
+4216|Birkenes|Birkenes
+4217|Åmli|Åmli
+4218|Iveland|Iveland
+4219|Evje og Hornnes|Evje og Hornnes
+4220|Bygland|Bygland
+4221|Valle|Valle
+4222|Bykle|Bykle
+4223|Vennesla|Vennesla
+4224|Åseral|Åseral
+4225|Lyngdal|Lyngdal
+4226|Hægebostad|Hægebostad
+4227|Kvinesdal|Kvinesdal
+4228|Sirdal|Sirdal
+0901|Risør (-2019)|Risør (-2019)
+0903|Arendal (-1991)|Arendal (-1991)
+0904|Grimstad (-2019)|Grimstad (-2019)
+0906|Arendal|Arendal (1992-2019)
+0911|Gjerstad (-2019)|Gjerstad (-2019)
+0912|Vegårshei (-2019)|Vegårshei (-2019)
+0914|Tvedestrand (-2019)|Tvedestrand (-2019)
+0918|Moland|Moland (1962-1991)
+0919|Froland (-2019)|Froland (-2019)
+0920|Øyestad (-1991)|Øyestad (-1991)
+0921|Tromøy (-1991)|Tromøy (-1991)
+0922|Hisøy (-1991)|Hisøy (-1991)
+0923|Fjære (-1970)|Fjære (-1970)
+0924|Landvik (-1970)|Landvik (-1970)
+0926|Lillesand|Lillesand (1962-2019)
+0928|Birkenes (-2019)|Birkenes (-2019)
+0929|Åmli (-2019)|Åmli (-2019)
+0932|Mykland (-1966)|Mykland (-1966)
+0933|Herefoss (-1966)|Herefoss (-1966)
+0935|Iveland (-2019)|Iveland (-2019)
+0937|Evje og Hornnes|Evje og Hornnes (1960-2019)
+0938|Bygland (-2019)|Bygland (-2019)
+0940|Valle (-2019)|Valle (-2019)
+0941|Bykle (-2019)|Bykle (-2019)
+0999|Uoppgitt kommune Aust-Agder|Uoppgitt kommune Aust-Agder
+1001|Kristiansand (-2019)|Kristiansand (-2019)
+1002|Mandal (-2019)|Mandal (-2019)
+1003|Farsund (-2019)|Farsund (-2019)
+1004|Flekkefjord (-2019)|Flekkefjord (-2019)
+1014|Vennesla (-2019)|Vennesla (-2019)
+1017|Songdalen|Songdalen (1964-2019)
+1018|Søgne (-2019)|Søgne (-2019)
+1021|Marnardal|Marnardal (1964-2019)
+1026|Åseral (-2019)|Åseral (-2019)
+1027|Audnedal|Audnedal (1964-2019)
+1029|Lindesnes|Lindesnes (1964-2019)
+1032|Lyngdal (-2019)|Lyngdal (-2019)
+1034|Hægebostad (-2019)|Hægebostad (-2019)
+1037|Kvinesdal (-2019)|Kvinesdal (-2019)
+1046|Sirdal|Sirdal (1960-2019)
+1099|Uoppgitt kommune Vest-Agder|Uoppgitt kommune Vest-Agder
+1101|Eigersund|Eigersund
+1102|Sandnes (-2019)|Sandnes (-2019)
+1103|Stavanger|Stavanger
+1106|Haugesund|Haugesund
+1108|Sandnes|Sandnes
+1111|Sokndal|Sokndal
+1112|Lund|Lund
+1114|Bjerkreim|Bjerkreim
+1119|Hå|Hå
+1120|Klepp|Klepp
+1121|Time|Time
+1122|Gjesdal|Gjesdal
+1124|Sola|Sola
+1127|Randaberg|Randaberg
+1129|Forsand (-2019)|Forsand (-2019)
+1130|Strand|Strand
+1133|Hjelmeland|Hjelmeland
+1134|Suldal|Suldal
+1135|Sauda|Sauda
+1141|Finnøy (-2019)|Finnøy (-2019)
+1142|Rennesøy (-2019)|Rennesøy (-2019)
+1144|Kvitsøy|Kvitsøy
+1145|Bokn|Bokn
+1146|Tysvær|Tysvær
+1149|Karmøy|Karmøy
+1151|Utsira|Utsira
+1154|Vindafjord|Vindafjord (1965-2005)
+1159|Ølen|Ølen (2002-2005)
+1160|Vindafjord|Vindafjord
+1199|Uoppgitt kommune Rogaland|Uoppgitt kommune Rogaland
+4601|Bergen|Bergen
+4602|Kinn|Kinn
+4611|Etne|Etne
+4612|Sveio|Sveio
+4613|Bømlo|Bømlo
+4614|Stord|Stord
+4615|Fitjar|Fitjar
+4616|Tysnes|Tysnes
+4617|Kvinnherad|Kvinnherad
+4618|Ullensvang|Ullensvang
+4619|Eidfjord|Eidfjord
+4620|Ulvik|Ulvik
+4621|Voss|Voss
+4622|Kvam|Kvam
+4623|Samnanger|Samnanger
+4624|Bjørnafjorden|Bjørnafjorden
+4625|Austevoll|Austevoll
+4626|Øygarden|Øygarden
+4627|Askøy|Askøy
+4628|Vaksdal|Vaksdal
+4629|Modalen|Modalen
+4630|Osterøy|Osterøy
+4631|Alver|Alver
+4632|Austrheim|Austrheim
+4633|Fedje|Fedje
+4634|Masfjorden|Masfjorden
+4635|Gulen|Gulen
+4636|Solund|Solund
+4637|Hyllestad|Hyllestad
+4638|Høyanger|Høyanger
+4639|Vik|Vik
+4640|Sogndal|Sogndal
+4641|Aurland|Aurland
+4642|Lærdal|Lærdal
+4643|Årdal|Årdal
+4644|Luster|Luster
+4645|Askvoll|Askvoll
+4646|Fjaler|Fjaler
+4647|Sunnfjord|Sunnfjord
+4648|Bremanger|Bremanger
+4649|Stad|Stad
+4650|Gloppen|Gloppen
+4651|Stryn|Stryn
+1201|Bergen|Bergen (1972-2019)
+1211|Etne (-2019)|Etne (-2019)
+1214|Ølen|Ølen (1916-2001)
+1216|Sveio (-2019)|Sveio (-2019)
+1219|Bømlo|Bømlo (1916-2019)
+1221|Stord (-2019)|Stord (-2019)
+1222|Fitjar (-2019)|Fitjar (-2019)
+1223|Tysnes (-2019)|Tysnes (-2019)
+1224|Kvinnherad (-2019)|Kvinnherad (-2019)
+1227|Jondal (-2019)|Jondal (-2019)
+1228|Odda|Odda (1913-2019)
+1230|Ullensvang (-1976)|Ullensvang (-1976)
+1231|Ullensvang|Ullensvang (1977-2019)
+1232|Eidfjord (-2019)|Eidfjord (-2019)
+1233|Ulvik (-2019)|Ulvik (-2019)
+1234|Granvin (-2019)|Granvin (-2019)
+1235|Voss (-2019)|Voss (-2019)
+1238|Kvam (-2019)|Kvam (-2019)
+1241|Fusa (-2019)|Fusa (-2019)
+1242|Samnanger|Samnanger (1907-2019)
+1243|Os (Hordaland) (-2019)|Os (Hordaland) (-2019)
+1244|Austevoll (-2019)|Austevoll (-2019)
+1245|Sund (-2019)|Sund (-2019)
+1246|Fjell (-2019)|Fjell (-2019)
+1247|Askøy (-2019)|Askøy (-2019)
+1248|Laksevåg|Laksevåg (1918-1971)
+1249|Fana (-1971)|Fana (-1971)
+1250|Arna|Arna (1964-1971)
+1251|Vaksdal|Vaksdal (1964-2019)
+1252|Modalen|Modalen (1910-2019)
+1253|Osterøy|Osterøy (1964-2019)
+1255|Åsane (-1971)|Åsane (-1971)
+1256|Meland|Meland (1924-2019)
+1259|Øygarden|Øygarden (1964-2019)
+1260|Radøy|Radøy (1964-2019)
+1263|Lindås (-2019)|Lindås (-2019)
+1264|Austrheim|Austrheim (1910-2019)
+1265|Fedje|Fedje (1948-2019)
+1266|Masfjorden (-2019)|Masfjorden (-2019)
+1299|Uoppgitt kommune Hordaland|Uoppgitt kommune Hordaland
+1301|Bergen (-1971)|Bergen (-1971)
+1401|Flora|Flora (1964-2019)
+1411|Gulen (-2019)|Gulen (-2019)
+1412|Solund (-2019)|Solund (-2019)
+1413|Hyllestad (-2019)|Hyllestad (-2019)
+1416|Høyanger|Høyanger (1964-2019)
+1417|Vik (-2019)|Vik (-2019)
+1418|Balestrand (-2019)|Balestrand (-2019)
+1419|Leikanger (-2019)|Leikanger (-2019)
+1420|Sogndal (-2019)|Sogndal (-2019)
+1421|Aurland (-2019)|Aurland (-2019)
+1422|Lærdal (-2019)|Lærdal (-2019)
+1424|Årdal (-2019)|Årdal (-2019)
+1426|Luster (-2019)|Luster (-2019)
+1428|Askvoll (-2019)|Askvoll (-2019)
+1429|Fjaler (-2019)|Fjaler (-2019)
+1430|Gaular (-2019)|Gaular (-2019)
+1431|Jølster (-2019)|Jølster (-2019)
+1432|Førde (-2019)|Førde (-2019)
+1433|Naustdal (-2019)|Naustdal (-2019)
+1438|Bremanger (-2019)|Bremanger (-2019)
+1439|Vågsøy|Vågsøy (1964-2019)
+1441|Selje (-2019)|Selje (-2019)
+1443|Eid (-2019)|Eid (-2019)
+1444|Hornindal (-2019)|Hornindal (-2019)
+1445|Gloppen (-2019)|Gloppen (-2019)
+1448|Stryn (-1976)|Stryn (-1976)
+1449|Stryn|Stryn (1977-2019)
+1499|Uoppgitt kommune Sogn og Fjordane|Uoppgitt kommune Sogn og Fjordane
+1501|Ålesund (-1976)|Ålesund (-1976)
+1502|Molde (-2019)|Molde (-2019)
+1503|Kristiansund  (-2007)|Kristiansund  (-2007)
+1504|Ålesund|Ålesund (1977-2019)
+1505|Kristiansund|Kristiansund
+1506|Molde|Molde
+1507|Ålesund|Ålesund (2020-2023)
+1508|Ålesund|Ålesund
+1511|Vanylven|Vanylven
+1514|Sande|Sande
+1515|Herøy (Møre og Romsdal)|Herøy (Møre og Romsdal)
+1516|Ulstein|Ulstein
+1517|Hareid|Hareid
+1519|Volda (-2019)|Volda (-2019)
+1520|Ørsta|Ørsta
+1523|Ørskog|Ørskog (1977-2019)
+1524|Norddal (-2019)|Norddal (-2019)
+1525|Stranda|Stranda
+1526|Stordal (-2019)|Stordal (-2019)
+1527|Ørskog (-1976)|Ørskog (-1976)
+1528|Sykkylven|Sykkylven
+1529|Skodje (-2019)|Skodje (-2019)
+1531|Sula|Sula
+1532|Giske|Giske
+1534|Haram (-2019)|Haram (-2019)
+1535|Vestnes|Vestnes
+1539|Rauma|Rauma
+1543|Nesset (-2019)|Nesset (-2019)
+1545|Midsund|Midsund (1965-2019)
+1546|Sandøy (-2019)|Sandøy (-2019)
+1547|Aukra|Aukra
+1548|Fræna (-2019)|Fræna (-2019)
+1551|Eide (-2019)|Eide (-2019)
+1554|Averøy|Averøy
+1556|Frei (-2007)|Frei (-2007)
+1557|Gjemnes|Gjemnes
+1560|Tingvoll|Tingvoll
+1563|Sunndal|Sunndal
+1566|Surnadal|Surnadal
+1567|Rindal (-2018)|Rindal (-2018)
+1569|Aure (-2005)|Aure (-2005)
+1571|Halsa (-2019)|Halsa (-2019)
+1572|Tustna (-2005)|Tustna (-2005)
+1573|Smøla|Smøla
+1576|Aure|Aure
+1577|Volda|Volda
+1578|Fjord|Fjord
+1579|Hustadvika|Hustadvika
+1580|Haram|Haram
+1599|Uoppgitt kommune Møre og Romsdal|Uoppgitt kommune Møre og Romsdal
+5001|Trondheim|Trondheim - Tråante
+5004|Steinkjer|Steinkjer (2018-2019)
+5005|Namsos|Namsos (2018-2019)
+5006|Steinkjer|Steinkjer - Stïentje
+5007|Namsos|Namsos - Nåavmesjenjaelmie
+5011|Hemne|Hemne (2018-2019)
+5012|Snillfjord|Snillfjord (2018-2019)
+5013|Hitra|Hitra (2018-2019)
+5014|Frøya|Frøya
+5015|Ørland|Ørland (2018-2019)
+5016|Agdenes|Agdenes (2018-2019)
+5017|Bjugn|Bjugn (2018-2019)
+5018|Åfjord|Åfjord (2018-2019)
+5019|Roan|Roan (2018-2019)
+5020|Osen|Osen
+5021|Oppdal|Oppdal
+5022|Rennebu|Rennebu
+5023|Meldal|Meldal (2018-2019)
+5024|Orkdal|Orkdal (2018-2019)
+5025|Røros|Røros - Rosse
+5026|Holtålen|Holtålen
+5027|Midtre Gauldal|Midtre Gauldal
+5028|Melhus|Melhus
+5029|Skaun|Skaun
+5030|Klæbu|Klæbu (2018-2019)
+5031|Malvik|Malvik
+5032|Selbu|Selbu
+5033|Tydal|Tydal
+5034|Meråker|Meråker
+5035|Stjørdal|Stjørdal
+5036|Frosta|Frosta
+5037|Levanger|Levanger - Levangke
+5038|Verdal|Verdal
+5039|Verran|Verran (2018-2019)
+5040|Namdalseid|Namdalseid (2018-2019)
+5041|Snåase|Snåase - Snåsa
+5042|Lierne|Lierne
+5043|Raarvihke|Raarvihke - Røyrvik
+5044|Namsskogan|Namsskogan
+5045|Grong|Grong
+5046|Høylandet|Høylandet
+5047|Overhalla|Overhalla
+5048|Fosnes|Fosnes (2018-2019)
+5049|Flatanger|Flatanger
+5050|Vikna|Vikna (2018-2019)
+5051|Nærøy|Nærøy (2018-2019)
+5052|Leka|Leka
+5053|Inderøy|Inderøy
+5054|Indre Fosen|Indre Fosen
+5055|Heim|Heim
+5056|Hitra|Hitra
+5057|Ørland|Ørland
+5058|Åfjord|Åfjord
+5059|Orkland|Orkland
+5060|Nærøysund|Nærøysund
+5061|Rindal|Rindal
+1601|Trondheim (-2017)|Trondheim (-2017)
+1612|Hemne (-2017)|Hemne (-2017)
+1613|Snillfjord|Snillfjord (1924-2017)
+1617|Hitra (-2017)|Hitra (-2017)
+1620|Frøya|Frøya (1964-2017)
+1621|Ørland (-2017)|Ørland (-2017)
+1622|Agdenes (-2017)|Agdenes (-2017)
+1624|Rissa (-2017)|Rissa (-2017)
+1627|Bjugn (-2017)|Bjugn (-2017)
+1630|Åfjord (-2017)|Åfjord (-2017)
+1632|Roan (-2017)|Roan (-2017)
+1633|Osen (-2017)|Osen (-2017)
+1634|Oppdal (-2017)|Oppdal (-2017)
+1635|Rennebu (-2017)|Rennebu (-2017)
+1636|Meldal (-2017)|Meldal (-2017)
+1638|Orkdal (-2017)|Orkdal (-2017)
+1640|Røros (-2017)|Røros (-2017)
+1644|Holtålen|Holtålen (1972-2017)
+1645|Haltdalen (-1971)|Haltdalen (-1971)
+1648|Midtre Gauldal|Midtre Gauldal (1964-2017)
+1653|Melhus (-2017)|Melhus (-2017)
+1657|Skaun (-2017)|Skaun (-2017)
+1662|Klæbu (-2017)|Klæbu (-2017)
+1663|Malvik (-2017)|Malvik (-2017)
+1664|Selbu (-2017)|Selbu (-2017)
+1665|Tydal (-2017)|Tydal (-2017)
+1699|Uoppgitt kommune Sør-Trøndelag|Uoppgitt kommune Sør-Trøndelag
+1702|Steinkjer (-2017)|Steinkjer (-2017)
+1703|Namsos (-2017)|Namsos (-2017)
+1711|Meråker (-2017)|Meråker (-2017)
+1714|Stjørdal (-2017)|Stjørdal (-2017)
+1717|Frosta (-2017)|Frosta (-2017)
+1718|Leksvik (-2017)|Leksvik (-2017)
+1719|Levanger|Levanger (1962-2017)
+1721|Verdal (-2017)|Verdal (-2017)
+1723|Mosvik  (-2011)|Mosvik  (-2011)
+1724|Verran (-2017)|Verran (-2017)
+1725|Namdalseid (-2017)|Namdalseid (-2017)
+1729|Inderøy (-2011)|Inderøy (-2011)
+1736|Snåase|Snåase - Snåsa (-2017)
+1738|Lierne|Lierne (1964-2017)
+1739|Raarvihke|Raarvihke - Røyrvik (1923-2017)
+1740|Namsskogan|Namsskogan (1923-2017)
+1742|Grong (-2017)|Grong (-2017)
+1743|Høylandet (-2017)|Høylandet (-2017)
+1744|Overhalla (-2017)|Overhalla (-2017)
+1748|Fosnes (-2017)|Fosnes (-2017)
+1749|Flatanger (-2017)|Flatanger (-2017)
+1750|Vikna (-2017)|Vikna (-2017)
+1751|Nærøy (-2017)|Nærøy (-2017)
+1755|Leka (-2017)|Leka (-2017)
+1756|Inderøy|Inderøy (2012-2017)
+1799|Uoppgitt kommune Nord-Trøndelag|Uoppgitt kommune Nord-Trøndelag
+1804|Bodø|Bodø
+1805|Narvik (-2019)|Narvik (-2019)
+1806|Narvik|Narvik
+1811|Bindal|Bindal
+1812|Sømna|Sømna
+1813|Brønnøy|Brønnøy
+1814|Brønnøy (-1976)|Brønnøy (-1976)
+1815|Vega|Vega
+1816|Vevelstad|Vevelstad
+1818|Herøy (Nordland)|Herøy (Nordland)
+1820|Alstahaug|Alstahaug
+1822|Leirfjord|Leirfjord
+1824|Vefsn|Vefsn
+1825|Grane|Grane
+1826|Aarborte|Aarborte - Hattfjelldal
+1827|Dønna|Dønna
+1828|Nesna|Nesna
+1832|Hemnes|Hemnes
+1833|Rana|Rana - Raane
+1834|Lurøy|Lurøy
+1835|Træna|Træna
+1836|Rødøy|Rødøy
+1837|Meløy|Meløy
+1838|Gildeskål|Gildeskål
+1839|Beiarn|Beiarn
+1840|Saltdal|Saltdal
+1841|Fauske|Fauske - Fuossko
+1842|Skjerstad (-2004)|Skjerstad (-2004)
+1843|Bodin (-1967)|Bodin (-1967)
+1845|Sørfold|Sørfold - Fuolldá
+1848|Steigen|Steigen
+1849|Hamarøy|Hamarøy - Hábmer (-2019)
+1850|Divtasvuodna|Divtasvuodna - Tysfjord (-2019)
+1851|Lødingen|Lødingen
+1852|Tjeldsund|Tjeldsund (1909-2019)
+1853|Evenes|Evenes - Evenássi
+1854|Ballangen|Ballangen (1925-2019)
+1855|Ankenes (-1973)|Ankenes (-1973)
+1856|Røst|Røst
+1857|Værøy|Værøy
+1858|Moskenes|Moskenes (1916-1975)
+1859|Flakstad|Flakstad
+1860|Vestvågøy|Vestvågøy
+1865|Vågan|Vågan
+1866|Hadsel|Hadsel
+1867|Bø|Bø
+1868|Øksnes|Øksnes
+1870|Sortland|Sortland - Suortá
+1871|Andøy|Andøy
+1874|Moskenes|Moskenes
+1875|Hábmer|Hábmer - Hamarøy
+1899|Uoppgitt kommune Nordland|Uoppgitt kommune Nordland
+5501|Tromsø|Tromsø
+5503|Harstad|Harstad - Hárstták
+5510|Kvæfjord|Kvæfjord
+5512|Dielddanuorri|Dielddanuorri - Tjeldsund
+5514|Ibestad|Ibestad
+5516|Gratangen|Gratangen - Rivtták
+5518|Loabák|Loabák - Lavangen
+5520|Bardu|Bardu
+5522|Salangen|Salangen
+5524|Målselv|Målselv
+5526|Sørreisa|Sørreisa
+5528|Dyrøy|Dyrøy
+5530|Senja|Senja
+5532|Balsfjord|Balsfjord
+5534|Karlsøy|Karlsøy
+5536|Lyngen|Lyngen - Ivgu - Yykeä
+5538|Storfjord|Storfjord - Omasvuotna - Omasvuono
+5540|Gáivuotna|Gáivuotna - Kåfjord - Kaivuono
+5542|Skjervøy|Skjervøy
+5544|Nordreisa|Nordreisa - Ráisa - Raisi
+5546|Kvænangen|Kvænangen
+5601|Alta|Alta
+5603|Hammerfest|Hammerfest - Hámmerfeasta
+5605|Sør-Varanger|Sør-Varanger
+5607|Vadsø|Vadsø
+5610|Kárásjohka|Kárásjohka - Karasjok
+5612|Guovdageaidnu|Guovdageaidnu - Kautokeino
+5614|Loppa|Loppa
+5616|Hasvik|Hasvik
+5618|Måsøy|Måsøy
+5620|Nordkapp|Nordkapp
+5622|Porsanger|Porsanger - Porsángu - Porsanki
+5624|Lebesby|Lebesby
+5626|Gamvik|Gamvik
+5628|Deatnu|Deatnu - Tana
+5630|Berlevåg|Berlevåg
+5632|Båtsfjord|Båtsfjord
+5634|Vardø|Vardø
+5636|Unjárga|Unjárga - Nesseby
+5401|Tromsø|Tromsø (2020-2023)
+5402|Harstad|Harstad - Hárstták (2020-2023)
+5403|Alta|Alta (2020-2023)
+5404|Vardø|Vardø (2020-2023)
+5405|Vadsø|Vadsø (2020-2023)
+5406|Hammerfest|Hammerfest - Hámmerfeasta (2020-2023)
+5411|Kvæfjord|Kvæfjord (2020-2023)
+5412|Dielddanuorri|Dielddanuorri - Tjeldsund (2020-2023)
+5413|Ibestad|Ibestad (2020-2023)
+5414|Gratangen|Gratangen (2020-2023)
+5415|Loabák|Loabák - Lavangen (2020-2023)
+5416|Bardu|Bardu (2020-2023)
+5417|Salangen|Salangen (2020-2023)
+5418|Målselv|Målselv (2020-2023)
+5419|Sørreisa|Sørreisa (2020-2023)
+5420|Dyrøy|Dyrøy (2020-2023)
+5421|Senja|Senja (2020-2023)
+5422|Balsfjord|Balsfjord (2020-2023)
+5423|Karlsøy|Karlsøy (2020-2023)
+5424|Lyngen|Lyngen (2020-2023)
+5425|Storfjord|Storfjord - Omasvuotna - Omasvuono (2020-2023)
+5426|Gáivuotna|Gáivuotna - Kåfjord - Kaivuono (2020-2023)
+5427|Skjervøy|Skjervøy (2020-2023)
+5428|Nordreisa|Nordreisa - Ráisa - Raisi (2020-2023)
+5429|Kvænangen|Kvænangen (2020-2023)
+5430|Guovdageaidnu|Guovdageaidnu - Kautokeino (2020-2023)
+5432|Loppa|Loppa (2020-2023)
+5433|Hasvik|Hasvik (2020-2023)
+5434|Måsøy|Måsøy (2020-2023)
+5435|Nordkapp|Nordkapp (2020-2023)
+5436|Porsanger|Porsanger - Porsángu - Porsanki (2020-2023)
+5437|Kárásjohka|Kárásjohka - Karasjok (2020-2023)
+5438|Lebesby|Lebesby (2020-2023)
+5439|Gamvik|Gamvik (2020-2023)
+5440|Berlevåg|Berlevåg (2020-2023)
+5441|Deatnu|Deatnu - Tana (2020-2023)
+5442|Unjárga|Unjárga - Nesseby (2020-2023)
+5443|Båtsfjord|Båtsfjord (2020-2023)
+5444|Sør-Varanger|Sør-Varanger (2020-2023)
+1901|Harstad (-2012)|Harstad (-2012)
+1902|Tromsø (-2019)|Tromsø (-2019)
+1903|Harstad|Harstad - Hárstták (2013-2019)
+1911|Kvæfjord (-2019)|Kvæfjord (-2019)
+1913|Skånland|Skånland (1926-2019)
+1915|Bjarkøy (-2012)|Bjarkøy (-2012)
+1917|Ibestad (-2019)|Ibestad (-2019)
+1919|Gratangen|Gratangen (1926-2019)
+1920|Loabák|Loabák - Lavangen (1907-2019)
+1921|Salangen (-1976)|Salangen (-1976)
+1922|Bardu (-2019)|Bardu (-2019)
+1923|Salangen|Salangen (1977-2019)
+1924|Målselv (-2019)|Målselv (-2019)
+1925|Sørreisa (-2019)|Sørreisa (-2019)
+1926|Dyrøy (-2019)|Dyrøy (-2019)
+1927|Tranøy (-2019)|Tranøy (-2019)
+1928|Torsken (-2019)|Torsken (-2019)
+1929|Berg (-2019)|Berg (-2019)
+1931|Lenvik (-2019)|Lenvik (-2019)
+1933|Balsfjord (-2019)|Balsfjord (-2019)
+1936|Karlsøy (-2019)|Karlsøy (-2019)
+1938|Lyngen (-2019)|Lyngen (-2019)
+1939|Storfjord|Storfjord - Omasvuotna - Omasvuono (1931-2019)
+1940|Gáivuotna|Gáivuotna - Kåfjord - Kaivuono (1931-2019)
+1941|Skjervøy (-2019)|Skjervøy (-2019)
+1942|Nordreisa|Nordreisa - Ráisa - Raisi (-2019)
+1943|Kvænangen (-2019)|Kvænangen (-2019)
+1999|Uoppgitt kommune Troms|Uoppgitt kommune Troms
+2001|Hammerfest (-1991)|Hammerfest (-1991)
+2002|Vardø (-2019)|Vardø (-2019)
+2003|Vadsø (-2019)|Vadsø (-2019)
+2004|Hammerfest|Hammerfest (1992-2019)
+2011|Guovdageaidnu|Guovdageaidnu - Kautokeino (-2019)
+2012|Alta (-2019)|Alta (-2019)
+2014|Loppa (-2019)|Loppa (-2019)
+2015|Hasvik (-2019)|Hasvik (-2019)
+2016|Sørøysund (-1991)|Sørøysund (-1991)
+2017|Kvalsund (-2019)|Kvalsund (-2019)
+2018|Måsøy (-2019)|Måsøy (-2019)
+2019|Nordkapp (-2019)|Nordkapp (-2019)
+2020|Porsanger|Porsanger - Porsángu - Porsanki (1964-2019)
+2021|Kárásjohka|Kárásjohka - Karasjok (-2019)
+2022|Lebesby (-2019)|Lebesby (-2019)
+2023|Gamvik|Gamvik (1914-2019)
+2024|Berlevåg|Berlevåg (1914-2019)
+2025|Deatnu|Deatnu - Tana (-2019)
+2027|Unjárga|Unjárga - Nesseby (-2019)
+2028|Båtsfjord|Båtsfjord (1955-2019)
+2030|Sør-Varanger (-2019)|Sør-Varanger (-2019)
+2099|Uoppgitt kommune Finnmark|Uoppgitt kommune Finnmark
+2101|Colesbukta arealplanområde|Colesbukta arealplanområde
+2102|Pyramiden arealplanområde|Pyramiden arealplanområde
+2103|Van Mijenfjorden|Van Mijenfjorden
+2104|Nordenskiöld Land nasjonalpark|Nordenskiöld Land nasjonalpark
+2105|Isfjorden|Isfjorden
+2106|Sassen-Bünsow Land nasjonalpark|Sassen-Bünsow Land nasjonalpark
+2107|Nordre Isfjorden nasjonalpark|Nordre Isfjorden nasjonalpark
+2108|Kongsfjorden|Kongsfjorden
+2109|Forlandet nasjonalpark|Forlandet nasjonalpark
+2110|Wijdefjorden|Wijdefjorden
+2111|Longyearbyen arealplanområde|Longyearbyen arealplanområde
+2112|Ny-Ålesund arealplanområde|Ny-Ålesund arealplanområde
+2113|Barentsburg arealplanområde|Barentsburg arealplanområde
+2114|Sør-Spitsbergen nasjonalpark|Sør-Spitsbergen nasjonalpark
+2115|Sveagruva arealplanområde|Sveagruva arealplanområde
+2116|Indre Wijdefjorden nasjonalpark|Indre Wijdefjorden nasjonalpark
+2117|Nordvest-Spitsbergen nasjonalpark|Nordvest-Spitsbergen nasjonalpark
+2118|Nordaust-Svalbard naturreservat|Nordaust-Svalbard naturreservat
+2119|Søraust-Svalbard naturreservat|Søraust-Svalbard naturreservat
+2121|Bjørnøya naturreservat|Bjørnøya naturreservat
+2131|Hopen naturreservat|Hopen naturreservat
+2199|Uoppgitt kommune Svalbard|Uoppgitt kommune Svalbard
+2211|Jan Mayen|Jan Mayen
+2299|Uoppgitt Jan Mayen|Uoppgitt Jan Mayen
+2300|Kontinentalsokkelen|Kontinentalsokkelen
+2311|Sokkelen sør for 62 grader N|Sokkelen sør for 62 grader N
+2321|Sokkelen nord for 62 grader N|Sokkelen nord for 62 grader N
+2399|Sokkelen, uspesifisert|Sokkelen, uspesifisert
+9999|Uoppgitt kommune|Uoppgitt kommune

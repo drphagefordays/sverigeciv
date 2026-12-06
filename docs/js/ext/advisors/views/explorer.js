@@ -353,10 +353,10 @@ export async function mount(ctx) {
     fieldInfo.innerHTML = [fx, fy, fs, fc].filter((f, i, a) => f && a.indexOf(f) === i).map((f) => `<p><b>${esc(f.label)}</b>${f.unit ? ` <span class="sub">${esc(f.unit)}</span>` : ""}: ${esc(f.description || "")}</p>`).join("");
     const srcIds = [fx, fy, fs, fc].filter(Boolean).map((f) => f.source).filter(Boolean);
     srcEl.innerHTML = sourcesHtml(data, [...srcIds, "scb"], [
-      "Columns marked ≈ are population-weighted means of kommun values: a fair guide, not the true median of the area.",
-      `Kommun and län data are ${esc(data.vintage)}. GDP is SCB's regional accounts, counted where the work is done; employed residents are counted where people live, and occupations (districts) where they work.`,
-      "Each kommun appears both as a kommun banner (the city level) and as a kommun (the fine level): Sweden has no layer between kommun and län that matches U.S. metro areas.",
-      ...(st.level === "counties" && data.countiesOffMap ? [`${int(data.countiesOffMap)} small kommuner are smaller than one hex: they are in the table and chart but cannot be outlined on the map.`] : []),
+      "Columns marked ≈ are population-weighted means of municipality values: a fair guide, not the true median of the area.",
+      `Municipality and region data are ${esc(data.vintage)}. GDP is regional accounts (SCB, SSB, Eurostat), counted where the work is done, and outside Sweden shared among municipalities by jobs; employed residents are counted where people live, and occupations (districts, Sweden) where they work.`,
+      "Each municipality appears both as a municipality banner (the city level) and as a municipality (the fine level): none of the four countries has an official layer between municipality and region that matches U.S. metro areas.",
+      ...(st.level === "counties" && data.countiesOffMap ? [`${int(data.countiesOffMap)} small municipalities are smaller than one hex: they are in the table and chart but cannot be outlined on the map.`] : []),
     ]);
   }
 

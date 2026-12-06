@@ -45,10 +45,10 @@ export async function mount(ctx) {
   // --- headline -------------------------------------------------------------------------------------------------
   const P = nat.personnel || {};
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "In uniform", value: count3(P.active?.total), sub: `${count3(P.active?.officers + P.active?.specialist_officers)} officers · ${count3(P.active?.soldiers)} soldiers`, color: "#a9c3d6" },
-    { label: "Units & schools", value: int(nat.units), sub: "peacetime organisation" },
-    { label: "Training areas", value: `${count3(nat.training_area_km2)} km²`, sub: `${int((mil.ranges || []).length)} areas of 30 km²+` },
-  ]) + `<p class="adv-callout">Försvarsmakten publishes no headcount per garrison, so units are drawn by kind, not size. People in uniform are counted from SCB's occupational register: employees whose job is coded military (officers, specialist officers and soldiers), at their workplace. Conscripts in basic training and the volunteer Home Guard are not employees and are not in these counts.</p>`);
+    { label: "In uniform (Sweden)", value: count3(P.active?.total), sub: `${count3(P.active?.officers + P.active?.specialist_officers)} officers · ${count3(P.active?.soldiers)} soldiers`, color: "#a9c3d6" },
+    { label: "Units & schools", value: int(nat.units), sub: "Sweden's peacetime organisation" },
+    { label: "Training areas (Sweden)", value: `${count3(nat.training_area_km2)} km²`, sub: `${int((mil.ranges || []).length)} areas of 30 km²+` },
+  ]) + `<p class="adv-callout">Bases are mapped in all four countries: Norway, Finland and Denmark from Wikidata (active bases, air bases, naval bases and installations, ${int(insts.filter((it) => it.country && it.country !== "SE").length)} of them). Units, training areas and headcounts are Sweden only: the Norwegian, Finnish and Danish armed forces publish no comparable unit list or municipal headcount.</p><p class="adv-callout">Försvarsmakten publishes no headcount per garrison, so units are drawn by kind, not size. People in uniform are counted from SCB's occupational register: employees whose job is coded military (officers, specialist officers and soldiers), at their workplace. Conscripts in basic training and the volunteer Home Guard are not employees and are not in these counts.</p>`);
 
   // --- map colour -----------------------------------------------------------------------------------------------
   const mapRow = mk("div", "adv-sec adv-mapsec");
@@ -99,7 +99,7 @@ export async function mount(ctx) {
       { key: "name", label: "Unit", align: "l", width: "minmax(0,2fr)", value: (r) => r.name, html: (r) => `<i class="dot" style="background:${esc(compById.get(r.component)?.color || "#999")}"></i>${esc(r.name)} <span class="sub">${esc(r.short || "")}</span>`, tip: (r) => `${r.name} (${r.short}) · ${compById.get(r.component)?.name || r.component}` },
       { key: "garrison", label: "Garrison", align: "l", width: "minmax(0,1fr)", value: (r) => r.garrison, text: (r) => r.garrison || "–" },
       { key: "tier", label: "Kind", align: "l", width: "52px", hideBelow: 400, value: (r) => ({ major: 0, base: 1, site: 2 })[r.tier], text: (r) => TIER_LABEL[r.tier] || r.tier },
-      { key: "state", label: "Län", align: "l", width: "36px", value: (r) => r.state, text: (r) => r.state || "–" },
+      { key: "state", label: "Reg.", align: "l", width: "36px", value: (r) => r.state, text: (r) => r.state || "–" },
     ],
     rows: [], sort: { key: "tier", dir: "asc" },
     onHover: (r) => {

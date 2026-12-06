@@ -1,5 +1,5 @@
 // Culture advisor ("Keeper of Wonders"): wonders by published rule (wonders.json), the Faith and Amenities lenses with
-// Swedish build: Svenska kyrkan membership, wellbeing (SCB, Kolada) and rescue-service call-outs to natural hazards (MCF).
+// Nordic build: folk-church membership (four countries), wellbeing (SCB, Kolada) and rescue-service call-outs to natural hazards (MCF).
 import { esc, fin, el as mk, colorScale } from "../core/util.js";
 import { int, pct, money, count3 } from "../core/fmt.js";
 import { barList, shareBar, histogram } from "../core/charts.js";
@@ -38,8 +38,8 @@ export async function mount(ctx) {
     const byRule = (id) => wonders.filter((w) => w.rule === id).length;
     tileEl.innerHTML = tiles([
       { label: "Wonders", value: int(wonders.length), sub: `${byRule("national_park")} national parks · ${byRule("world_heritage")} World Heritage · ${byRule("research_university")} universities` },
-      { label: "National parks", value: `${int(won?.national?.national_park_km2)} km²`, sub: "land and water, Naturvårdsverket" },
-      { label: "Svenska kyrkan ≈", value: fin(members) ? pct(members, 0) : "–", sub: "of residents are members, 2021" },
+      { label: "World Heritage", value: int(byRule("world_heritage")), sub: "UNESCO sites on the map, four countries" },
+      { label: "Folk church ≈", value: fin(members) ? pct(members, 0) : "–", sub: "of residents are members (Sweden 2021, others 2025–26)" },
     ]);
   };
   drawTiles(null);
@@ -67,7 +67,7 @@ export async function mount(ctx) {
     onClick: (b) => flyTo(b.it),
   });
   if (won && wonders.length) {
-    const wBody = section(el, { title: "Wonders", kicker: "Each chosen by a published rule", note: "Hover a wonder to find it on the map; click to fly there. National parks are ranked by area, universities by total costs; World Heritage sites are UNESCO's list, in alphabetical order." });
+    const wBody = section(el, { title: "Wonders", kicker: "Each chosen by a published rule", note: "Hover a wonder to find it on the map; click to fly there. National parks are ranked by area within each country, universities by size (Sweden by total costs, the others by students); World Heritage sites are UNESCO's list, in alphabetical order." });
     let kind = "all";
     segmented(wBody, {
       label: "Kind", value: kind,
@@ -86,7 +86,7 @@ export async function mount(ctx) {
         wHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">${esc(RULE_TITLE[rule.id] || rule.id)}</h4><p class="adv-note adv-rule">${esc(rule.text)}</p>`);
         const host = mk("div");
         wHost.appendChild(host);
-        const val = (w) => (w.rule === "research_university" ? w.metrics?.total_cost_sek : w.rule === "national_park" ? w.metrics?.area_km2 : null);
+        const val = (w) => (w.rule === "research_university" ? (w.metrics?.students_fte ?? w.metrics?.students) : w.rule === "national_park" ? w.metrics?.area_km2 : null);
         wonderBars.push(barList(host, {
           rank: !rule.curated, compact: true, ariaLabel: RULE_TITLE[rule.id] || rule.id,
           rows: list.map((w) => ({ key: w.key, label: w.short || w.name, full: w.name, sub: w.state, value: val(w), text: metricText(w), color: KIND[w.kind]?.color })),
@@ -112,11 +112,11 @@ export async function mount(ctx) {
     focusPoint(app, w.x, w.y, Math.min(app.cam.maxScale, Math.max(app.cam.scale, (app.cam.fitScale || 1) * 3.2)));
   }
 
-  // --- faith: Svenska kyrkan membership ------------------------------------------------------------------------
+  // --- faith: folk-church membership ------------------------------------------------------------------------
   let faithStates = null, faithTable = null;
   if (counties && counties.rows.some((r) => fin(r.v.church))) {
-    const fBody = section(el, { title: "Faith", kicker: "Svenska kyrkan membership" });
-    fBody.insertAdjacentHTML("beforeend", `<p class="adv-callout adv-caveat">Membership of the Church of Sweden (Svenska kyrkan) as a share of residents, 31 December 2021. Membership is a registration, not a measure of belief or attendance: the church was the state church until 2000 and most Swedes still belong without worshipping weekly. Other faiths publish no comparable kommun figures.</p>`);
+    const fBody = section(el, { title: "Faith", kicker: "Folk-church membership" });
+    fBody.insertAdjacentHTML("beforeend", `<p class="adv-callout adv-caveat">Members of each country's Lutheran folk church as a share of residents: Svenska kyrkan (31 December 2021), Den norske kirke (2025, SSB 12025), the Evangelical Lutheran Church of Finland (2025, StatFin 11ra) and Folkekirken (1 January 2026, DST KM6). Membership is a registration, not a measure of belief or attendance: Sweden's and Norway's were state churches until 2000 and 2017, Denmark's Folkekirke is still established by the constitution and Finland's has a special status in law, and most residents still belong without worshipping weekly. Other faiths publish no comparable municipal figures.</p>`);
     const natAll = counties.rows.filter((r) => fin(r.v.church) && fin(r.v.population));
     const natPop = natAll.reduce((a, r) => a + r.v.population, 0);
     const natMembers = natAll.reduce((a, r) => a + r.v.church * r.v.population, 0);
@@ -124,7 +124,7 @@ export async function mount(ctx) {
     let order = "most";
     const sRow = mk("div", "adv-row");
     fBody.appendChild(sRow);
-    sRow.insertAdjacentHTML("beforeend", `<span class="adv-note" style="margin:0">Län by share of residents in the church ≈</span>`);
+    sRow.insertAdjacentHTML("beforeend", `<span class="adv-note" style="margin:0">Regions by share of residents in the church ≈</span>`);
     segmented(sRow, { label: "Order", value: order, options: [{ value: "most", label: "Most" }, { value: "fewest", label: "Fewest" }], onChange: (v) => { order = v; drawFaith(); } });
     const sHost = mk("div");
     fBody.appendChild(sHost);
@@ -134,7 +134,7 @@ export async function mount(ctx) {
       sHost.innerHTML = "";
       const list = stLevel.rows.filter((r) => fin(r.v.church)).sort((a, b) => (order === "most" ? b.v.church - a.v.church : a.v.church - b.v.church)).slice(0, 10);
       faithStates = barList(sHost, {
-        rank: true, compact: true, max: 1, ariaLabel: "Län by Church of Sweden membership",
+        rank: true, compact: true, max: 1, ariaLabel: "Regions by folk-church membership",
         rows: list.map((r) => ({ key: r.key, label: r.name, value: r.v.church, text: pct(r.v.church, 0), color: fColor(r.v.church) })),
         onHover: (x) => link.hover(x ? rowsHighlight(stLevel, [stLevel.byKey.get(x.key)], { dim: true }) : null),
         onClick: (x) => { picker.set("church"); stLevel.focus(stLevel.byKey.get(x.key)); },
@@ -142,9 +142,9 @@ export async function mount(ctx) {
     }
     drawFaith();
     faithTable = createTable(fBody, {
-      caption: "Kommuner by church membership", rank: true, maxHeight: 220, search: "Search kommuner", rows: natAll,
+      caption: "Municipalities by church membership", rank: true, maxHeight: 220, search: "Search municipalities", rows: natAll,
       columns: [
-        { key: "name", label: "Kommun", align: "l", width: "minmax(0,1.6fr)", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+        { key: "name", label: "Municipality", align: "l", width: "minmax(0,1.6fr)", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
         { key: "church", label: "Members", value: (r) => r.v.church, text: (r) => pct(r.v.church, 0), bar: { max: 1, color: "rgba(201,164,58,.3)" } },
         { key: "foreign_born", label: "Born abroad", value: (r) => r.v.foreign_born, text: (r) => pct(r.v.foreign_born, 0), hideBelow: 380 },
       ],
@@ -152,14 +152,14 @@ export async function mount(ctx) {
       onHover: (r) => link.hover(r ? rowsHighlight(counties, [r]) : null),
       onClick: (r) => counties.focus(r),
     });
-    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Län figures are population-weighted means of kommun shares (≈). Membership runs highest in the rural north and lowest in the big-city suburbs, where more residents were born abroad.</p>`);
+    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Region figures are population-weighted means of municipality shares (≈). In every country membership runs highest in rural municipalities and lowest in the capitals and their suburbs, where more residents were born abroad.</p>`);
   }
 
   // --- wellbeing --------------------------------------------------------------------------------------------------
   let amenHist = null, amenTable = null;
   if (counties && counties.rows.some((r) => fin(r.v.life))) {
-    const aBody = section(el, { title: "Wellbeing", kicker: "SCB life expectancy · Kolada" });
-    aBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Life expectancy at birth, 2021–2025, the mean of men's and women's figures (SCB). Good health is the share of adults rating their own health good (Folkhälsomyndigheten's national survey via Kolada). The safety index is Kolada's composite of crime, injuries and fire. Trust is the share of Medborgarundersökningen respondents who trust Riksdag politicians (only kommuner that took part).</p>`);
+    const aBody = section(el, { title: "Wellbeing", kicker: "Life expectancy: Sweden and Denmark" });
+    aBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Life expectancy at birth, 2021–2025, the mean of men's and women's figures (SCB; DST HISBK). Norway and Finland do not publish it by municipality. The other columns are Sweden only. Good health is the share of adults rating their own health good (Folkhälsomyndigheten's national survey via Kolada). The safety index is Kolada's composite of crime, injuries and fire. Trust is the share of Medborgarundersökningen respondents who trust Riksdag politicians (only municipalities that took part).</p>`);
     const rows = counties.rows.filter((r) => fin(r.v.life));
     const lensLife = app.lensById?.get("life_exp");
     const dom = [Math.min(...rows.map((r) => r.v.life)), Math.max(...rows.map((r) => r.v.life))];
@@ -167,18 +167,18 @@ export async function mount(ctx) {
     const natLife = rows.reduce((a, r) => a + r.v.life * (r.v.population || 0), 0) / rows.reduce((a, r) => a + (r.v.population || 0), 0);
     amenHist = histogram(aBody, {
       values: rows.map((r) => ({ key: r.key, v: r.v.life })), bins: 28, domain: [Math.floor(dom[0]), Math.ceil(dom[1])],
-      fmt: (v) => v.toFixed(1), unitLabel: "kommuner", label: "Histogram of kommun life expectancy",
+      fmt: (v) => v.toFixed(1), unitLabel: "kommuner", label: "Histogram of municipality life expectancy",
       colorOf: (v) => aColor(v), markers: [{ v: natLife, label: `${natLife.toFixed(1)} yrs, residents' average` }],
       onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
     });
     amenTable = createTable(aBody, {
-      caption: "Kommuner by life expectancy", rank: true, maxHeight: 240, search: "Search kommuner", rows,
+      caption: "Municipalities by life expectancy", rank: true, maxHeight: 240, search: "Search municipalities", rows,
       columns: [
-        { key: "name", label: "Kommun", align: "l", width: "minmax(0,1.5fr)", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+        { key: "name", label: "Municipality", align: "l", width: "minmax(0,1.5fr)", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
         { key: "life", label: "Life exp.", value: (r) => r.v.life, text: (r) => `${r.v.life.toFixed(1)}`, bar: { min: dom[0] - 0.5, max: dom[1], color: "rgba(126,207,142,.3)" } },
         { key: "good_health", label: "Good health", short: "Good self-rated health", value: (r) => r.v.good_health, text: (r) => pct(r.v.good_health, 0), title: "Adults rating their health good or very good" },
         { key: "safety_index", label: "Safety", value: (r) => r.v.safety_index, text: (r) => (fin(r.v.safety_index) ? r.v.safety_index.toFixed(0) : "–"), title: "Kolada safety index (N00301)", hideBelow: 380 },
-        { key: "trust_riksdag", label: "Trust", value: (r) => r.v.trust_riksdag, text: (r) => pct(r.v.trust_riksdag, 0), title: "Trust in Riksdag politicians (Medborgarundersökningen; blank where the kommun did not take part)", hideBelow: 420 },
+        { key: "trust_riksdag", label: "Trust", value: (r) => r.v.trust_riksdag, text: (r) => pct(r.v.trust_riksdag, 0), title: "Trust in Riksdag politicians (Medborgarundersökningen; blank where the municipality did not take part)", hideBelow: 420 },
       ],
       sort: { key: "life", dir: "desc" },
       onHover: (r) => link.hover(r ? rowsHighlight(counties, [r]) : null),
@@ -187,16 +187,16 @@ export async function mount(ctx) {
   }
 
   // --- disasters (lazy) -----------------------------------------------------------------------------------------
-  const dSec = section(el, { title: "Disasters", kicker: "Rescue-service call-outs · MCF" });
+  const dSec = section(el, { title: "Disasters (Sweden)", kicker: "Rescue-service call-outs · MCF" });
   dSec.innerHTML = `<p class="adv-loading">Reading the rescue-service records…</p>`;
   const srcEl = mk("div");
   el.appendChild(srcEl);
   const drawSources = (dis) => {
-    srcEl.innerHTML = sourcesHtml(data, [...(won?.sources || []), "svk", "scb", "kolada", ...(dis?.sources || ["mcf"])], [
-      "Church membership is a registration in Svenska kyrkan, not a measure of belief; the newest kommun-level release used here is for 2021.",
-      "Sweden has no disaster-declaration system: the disaster records are rescue-service call-outs logged by the 21 rescue services and compiled by MCF. A call-out is a response, not a measure of damage, and one storm produces hundreds.",
-      "National parks are ranked by area because Sweden does not count visitors in every park. World Heritage sites are listed alphabetically, as UNESCO does not rank them.",
-      "University costs are the institutions' total operating costs in their 2025 annual reports (UKÄ); most of a Swedish university's spending is research.",
+    srcEl.innerHTML = sourcesHtml(data, [...(won?.sources || []), "svk", "nordic", "scb", "kolada", ...(dis?.sources || ["mcf"])], [
+      "Church membership is a registration in the Lutheran folk church (Svenska kyrkan, Den norske kirke, the Evangelical Lutheran Church of Finland, Folkekirken), not a measure of belief. Sweden's newest municipal release is for 2021; the others are 2025–2026.",
+      "Disasters are Sweden only: Norway, Finland and Denmark publish no comparable municipal series of rescue-service call-outs. Sweden has no disaster-declaration system: the disaster records are rescue-service call-outs logged by the 21 rescue services and compiled by MCF. A call-out is a response, not a measure of damage, and one storm produces hundreds.",
+      "National parks are ranked by area because none of the four countries counts visitors in every park. World Heritage sites are listed alphabetically, as UNESCO does not rank them.",
+      "Swedish university costs are the institutions' total operating costs in their 2025 annual reports (UKÄ), shown in euros. Norway, Finland and Denmark rank their universities by students (SSB 08585, Statistics Finland, DST INST20).",
     ]);
   };
   drawSources(null);
@@ -224,18 +224,18 @@ export async function mount(ctx) {
     const typeCounties = (id) => counties ? counties.rows.filter((r) => { const x = cRows.get(r.key); return x && x[ci[id]] > 0; }) : [];
     shareBar(dSec, {
       parts: types.map((t) => ({ key: t.id, label: t.name, value: nat[t.id] || 0, color: DIS_COLOR[t.id] || "#999", text: int(nat[t.id] || 0) })),
-      onHover: (p) => link.hover(p ? rowsHighlight(counties, typeCounties(p.key), { dim: true, label: `Kommuner with ${p.label.toLowerCase()} call-outs` }) : null),
+      onHover: (p) => link.hover(p ? rowsHighlight(counties, typeCounties(p.key), { dim: true, label: `Municipalities with ${p.label.toLowerCase()} call-outs` }) : null),
       onClick: () => picker.set("dis"),
     });
     const sRows = Object.entries(fema.states || {}).map(([a, f]) => {
       const row = stLevel.byKey.get(a);
       return { key: a, name: row?.name || a, row, total: f.total, ...f.by_type, perK: row?.v?.population ? (f.total / row.v.population) * 1e5 : null };
     });
-    dSec.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">By län</h4>`);
+    dSec.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">By region</h4>`);
     dState = createTable(dSec, {
-      caption: "Call-outs by län", rank: true, maxHeight: 240, search: "Search län", rows: sRows,
+      caption: "Call-outs by region", rank: true, maxHeight: 240, search: "Search region", rows: sRows,
       columns: [
-        { key: "name", label: "Län", align: "l", width: "minmax(0,1.4fr)", value: (r) => r.name },
+        { key: "name", label: "Regions", align: "l", width: "minmax(0,1.4fr)", value: (r) => r.name },
         { key: "total", label: "Call-outs", value: (r) => r.total, text: (r) => int(r.total), bar: { max: Math.max(...sRows.map((r) => r.total || 0), 1), color: "rgba(207,106,74,.3)" } },
         { key: "storm", label: "Storm", value: (r) => r.storm, text: (r) => int(r.storm) },
         { key: "flood", label: "Flood", value: (r) => r.flood, text: (r) => int(r.flood), hideBelow: 380 },
@@ -247,12 +247,12 @@ export async function mount(ctx) {
       onClick: (r) => { if (r.row) stLevel.focus(r.row); },
     });
     if (counties) {
-      dSec.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Kommuner with the most call-outs</h4>`);
+      dSec.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Municipalities with the most call-outs</h4>`);
       const rows = counties.rows.filter((r) => cRows.has(r.key)).map((r) => ({ ...r, dx: cRows.get(r.key) }));
       dCounty = createTable(dSec, {
-        caption: "Kommuner by call-outs", rank: true, maxHeight: 240, search: "Search kommuner", rows,
+        caption: "Municipalities by call-outs", rank: true, maxHeight: 240, search: "Search municipalities", rows,
         columns: [
-          { key: "name", label: "Kommun", align: "l", width: "minmax(0,1.6fr)", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+          { key: "name", label: "Municipality", align: "l", width: "minmax(0,1.6fr)", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
           { key: "total", label: "Call-outs", value: (r) => r.dx[ci.total], text: (r) => int(r.dx[ci.total]), bar: { max: Math.max(...rows.map((r) => r.dx[ci.total] || 0), 1), color: "rgba(207,106,74,.3)" } },
           { key: "top", label: "Mostly", align: "l", width: "minmax(0,1fr)", hideBelow: 380, value: (r) => topType(r.dx), text: (r) => types.find((t) => t.id === topType(r.dx))?.name.split(/[ ,&]/)[0] || "–" },
           { key: "last", label: "Last year", align: "l", width: "64px", value: (r) => r.dx[ci.last_date], text: (r) => (r.dx[ci.last_date] || "–").slice(0, 4) },
@@ -307,9 +307,10 @@ export async function mount(ctx) {
   function active() { return el.isConnected; }
 }
 
+const SEK_PER_EUR = 11.4325; // Eurostat ert_bil_eur_a, 2024 annual average
 function metricText(w) {
   const m = w.metrics || {};
-  if (w.rule === "research_university") return fin(m.total_cost_sek) ? `${money(m.total_cost_sek)} costs · ${count3(m.students_fte)} students` : "–";
+  if (w.rule === "research_university") return fin(m.total_cost_sek) ? `${money(m.total_cost_sek / SEK_PER_EUR)} costs · ${count3(m.students_fte)} students` : fin(m.students) ? `${count3(m.students)} students` : "–";
   if (w.rule === "national_park") return fin(m.area_km2) ? `${int(m.area_km2)} km²${m.established ? ` · since ${m.established}` : ""}` : "–";
   if (w.rule === "world_heritage") return m.inscribed ? `inscribed ${m.inscribed}` : "World Heritage";
   return "";

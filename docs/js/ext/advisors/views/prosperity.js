@@ -15,19 +15,23 @@ export function mount(ctx) {
   const n = data.nat;
   const { states, metros, counties } = data.levels;
 
+  const CC = app.data.nation?.countries || {};
+  const ccList = Object.entries(CC);
+  const span = (f, fmt) => { const v = ccList.map(([, c]) => c[f]).filter(fin); return v.length ? `${fmt(Math.min(...v))}–${fmt(Math.max(...v))}` : "–"; };
+  const seInc = CC.SE?.median_income;
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "Median income", value: money(n.median_income), sub: "earned income per adult, 2024" },
-    { label: "House price", value: money(n.home_value), sub: `mean sale 2025 · ${(n.home_value / n.median_income).toFixed(1)}× income` },
-    { label: "Unemployment", value: pct(n.unemployment), sub: data.vintage },
+    { label: "Disposable income", value: span("median_income", money), sub: "median per consumption unit, by country" },
+    { label: "House price (Sweden)", value: money(n.home_value), sub: "mean småhus sale 2025" },
+    { label: "Unemployment", value: span("unemployment", (v) => pct(v)), sub: "by country; national definitions differ" },
   ]));
 
   // --- income vs home value -------------------------------------------------------------------------------------
-  const aBody = section(el, { title: "What a home costs", note: "Mean price of a house (småhus) sold in 2025 against residents' median earned income per adult. The dashed lines mark 3, 5 and 8 years of income: above them, houses are harder to afford. Drag a rectangle to select kommuner; hover the map to find one here." });
+  const aBody = section(el, { title: "What a home costs (Sweden)", note: "Sweden only for now: Norway, Finland and Denmark publish dwelling prices per m² rather than mean house sale prices, and those series are not on this map yet. Mean price of a house (småhus) sold in 2025 against residents' median earned income per adult. The dashed lines mark 3, 5 and 8 years of income: above them, houses are harder to afford. Drag a rectangle to select municipalities; hover the map to find one here." });
   const aCtl = document.createElement("div");
   aCtl.className = "adv-row";
   aBody.appendChild(aCtl);
   let level = counties ? "counties" : "metros";
-  segmented(aCtl, { label: "Places", value: level, options: [...(counties ? [{ value: "counties", label: "Kommuner" }] : []), { value: "metros", label: "Kommun banners" }], onChange: (v) => { level = v; drawAfford(); } });
+  segmented(aCtl, { label: "Places", value: level, options: [...(counties ? [{ value: "counties", label: "Municipalities" }] : []), { value: "metros", label: "Municipality banners" }], onChange: (v) => { level = v; drawAfford(); } });
   for (const [id, label] of [["income", "Income lens"], ["home", "House price lens"]]) {
     const b = lensButton(app, id, label);
     if (b) aCtl.appendChild(b);
@@ -86,7 +90,7 @@ export function mount(ctx) {
   // --- poverty --------------------------------------------------------------------------------------------------
   let povHist = null;
   if (counties) {
-    const pBody = section(el, { title: "Low income", note: "Kommuner by the share of residents with a low economic standard: household disposable income per consumption unit below 60% of the national median (SCB). Hover a bar to outline those kommuner; the table lists them all." });
+    const pBody = section(el, { title: "Low income", note: "Municipalities by the share of residents with a low economic standard: household disposable income per consumption unit below 60% of the national median (SCB, SSB, Statistics Finland, Statistics Denmark). Each country is measured against its own median, so a share reads as low income within that country. Hover a bar to outline those municipalities; the table lists them all." });
     const pCtl = document.createElement("div");
     pCtl.className = "adv-row";
     pBody.appendChild(pCtl);
@@ -101,18 +105,18 @@ export function mount(ctx) {
     })();
     povHist = histogram(pHost, {
       values: counties.rows.map((r) => ({ key: r.key, v: r.v.poverty, w: r.v.population })), bins: 30, domain: [0, 0.45], height: 120,
-      fmt: (v) => fmtShort("pct", v), unitLabel: "kommuner", label: "Histogram of kommun low-income shares",
+      fmt: (v) => fmtShort("pct", v), unitLabel: "municipalities", label: "Histogram of municipality low-income shares",
       colorOf: (_, t) => colorScale({ type: "seq", domain: [0, 1], ramp: RAMPS.heat })(t),
-      markers: fin(usPov) ? [{ v: usPov, label: `Sweden ${pct(usPov)}` }] : [],
+      markers: fin(usPov) ? [{ v: usPov, label: `Norden ${pct(usPov)}` }] : [],
       onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
     });
     const povTable = createTable(pBody, {
-      caption: "Kommun low-income shares", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.poverty)), search: "Search kommuner",
+      caption: "Municipality low-income shares", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.poverty)), search: "Search municipalities",
       columns: [
-        { key: "name", label: "Kommun", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+        { key: "name", label: "Municipality", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
         { key: "population", label: "People", value: (r) => r.v.population, text: (r) => count3(r.v.population) },
         { key: "poverty", label: "Low inc.", value: (r) => r.v.poverty, text: (r) => pct(r.v.poverty), bar: { max: 0.5, color: "rgba(232,119,74,.4)" } },
-        { key: "income", label: "Income", value: (r) => r.v.income, text: (r) => money(r.v.income) },
+        { key: "eq_income", label: "Disp. income", value: (r) => r.v.eq_income, text: (r) => money(r.v.eq_income), title: "Median disposable income per consumption unit, euros" },
       ],
       sort: { key: "poverty", dir: "desc" },
       onHover: (r) => link.hover(r ? rowsHighlight(counties, [r]) : null),
@@ -123,11 +127,11 @@ export function mount(ctx) {
 
   // --- rent -----------------------------------------------------------------------------------------------------
   if (counties && counties.rows.some((r) => fin(r.v.rent_m2))) {
-    const rBody = section(el, { title: "Rents", note: "Median annual rent per square metre in rental flats (hyresrätter), latest year (SCB). Swedish rents are set by negotiation between landlords and the tenants' union (bruksvärdessystemet), so they vary far less between places than house prices do." });
+    const rBody = section(el, { title: "Rents (Sweden)", note: "Sweden only. Median annual rent per square metre in rental flats (hyresrätter), latest year (SCB). Swedish rents are set by negotiation between landlords and the tenants' union (bruksvärdessystemet), so they vary far less between places than house prices do." });
     const rb = lensButton(app, "rent", "Rent lens");
     if (rb) rBody.appendChild(rb);
     const rRows = counties.rows.filter((r) => fin(r.v.rent_m2));
-    const rentRows = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: x.r.sub, value: x.v, text: `${int(x.v)} kr/m²`, row: x.r }));
+    const rentRows = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: x.r.sub, value: x.v, text: `€${int(x.v)}/m²`, row: x.r }));
     const rOpts = { onHover: (r) => link.hover(r ? rowsHighlight(counties, [r.row]) : null), onClick: (r) => counties.focus(r.row) };
     const hi = topBy(rRows, (r) => r.v.rent_m2, { n: 10 });
     const lo = topBy(rRows, (r) => r.v.rent_m2, { n: 5, asc: true });
@@ -136,23 +140,31 @@ export function mount(ctx) {
     barList(rBody, { ...rOpts, rows: rentRows(hi), max: rmax, ariaLabel: "Highest rents" });
     rBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Lowest</h4>`);
     barList(rBody, { ...rOpts, rows: rentRows(lo), max: rmax, ariaLabel: "Lowest rents" });
-    rBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Sweden: ${int(n.rent_m2)} kr per m² a year, about ${int((n.rent_m2 * 70) / 12)} kr a month for a 70 m² flat at the median rate (an illustration, not a published figure).</p>`);
+    rBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Sweden: €${int(n.rent_m2)} per m² a year, about €${int((n.rent_m2 * 70) / 12)} a month for a 70 m² flat at the median rate (an illustration, not a published figure).</p>`);
   }
 
   // --- unemployment ---------------------------------------------------------------------------------------------
-  const uBody = section(el, { title: "Unemployment", note: `Unemployed ÷ labour force aged 16–65 (SCB, ${esc(data.vintage)}). Kommuner of ${count3(BIG_METRO)}+ people.` });
+  const uBody = section(el, { title: "Unemployment", note: `Each country counts unemployment its own way, so places are ranked within one country at a time. Sweden: unemployed ÷ labour force 16–65 (SCB). Norway: registered fully unemployed, 15–74 (SSB 13563). Finland: register-based, 18–64, year end 2024 (StatFin 115b), which runs above the survey rate. Denmark: gross unemployment (DST AUP01). Municipalities of ${count3(BIG_METRO)}+ people.` });
   const uHost = document.createElement("div");
-  let uLevel = "states";
-  segmented(uBody, { label: "Areas", value: uLevel, options: [{ value: "states", label: "Län" }, { value: "metros", label: "Large kommuner" }], onChange: (v) => { uLevel = v; drawU(); } });
+  let uLevel = "states", uCC = "SE";
+  segmented(uBody, { label: "Country", value: uCC, options: ccList.map(([k, c]) => ({ value: k, label: c.name })), onChange: (v) => { uCC = v; drawU(); } });
+  segmented(uBody, { label: "Areas", value: uLevel, options: [{ value: "states", label: "Regions" }, { value: "metros", label: "Large municipalities" }], onChange: (v) => { uLevel = v; drawU(); } });
   uBody.appendChild(uHost);
   function drawU() {
     uHost.innerHTML = "";
-    const lvU = uLevel === "states" ? states : metros;
-    const min = uLevel === "states" ? 0 : BIG_METRO;
-    const high = topBy(lvU.rows, (r) => r.v.unemployment, { n: 8, min });
-    const low = topBy(lvU.rows, (r) => r.v.unemployment, { n: 8, min, asc: true });
+    drawUWith(uLevel === "states" ? states : metros, uLevel === "states" ? 0 : BIG_METRO, true);
+  }
+  function drawUWith(lvU, min, first) {
+    let inCC = lvU.rows.filter((r) => (r.v.country || "SE") === uCC);
+    if (first && lvU === states && !inCC.some((r) => fin(r.v.unemployment))) {
+      uHost.insertAdjacentHTML("beforeend", `<p class="adv-note">No regional rate is on this map for ${esc(CC[uCC]?.name || uCC)}; showing large municipalities instead.</p>`);
+      return drawUWith(metros, BIG_METRO);
+    }
+    const ref = CC[uCC]?.unemployment ?? n.unemployment;
+    const high = topBy(inCC, (r) => r.v.unemployment, { n: 8, min });
+    const low = topBy(inCC, (r) => r.v.unemployment, { n: 8, min, asc: true });
     const max = Math.max(...high.map((x) => x.v));
-    const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: uLevel === "metros" ? x.r.sub : "", value: x.v, text: pct(x.v), tone: x.v > n.unemployment * 1.03 ? "bad" : x.v < n.unemployment * 0.97 ? "good" : null, row: x.r }));
+    const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: lvU === metros ? x.r.sub : "", value: x.v, text: pct(x.v), tone: fin(ref) && x.v > ref * 1.03 ? "bad" : fin(ref) && x.v < ref * 0.97 ? "good" : null, row: x.r }));
     const o = { max, onHover: (r) => link.hover(r ? rowsHighlight(lvU, [r.row]) : null), onClick: (r) => lvU.focus(r.row) };
     uHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Highest</h4>`);
     barList(uHost, { ...o, rows: mk(high) });
@@ -161,11 +173,12 @@ export function mount(ctx) {
   }
   drawU();
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["scb"], [
-    "Income is the median total earned income (sammanräknad förvärvsinkomst) per resident aged 20+, not household income: it includes pensions, so kommuner with many retirees read lower.",
-    "House prices are mean purchase prices of permanent småhus actually sold in 2025 (Lantmäteriet's property register via SCB); flats (bostadsrätter) are not published by kommun, so city-centre housing costs are understated.",
-    "Low economic standard is SCB's relative measure (below 60% of the national median disposable income per consumption unit); it does not adjust for local living costs.",
-    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest kommuner are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["scb", "nordic"], [
+    "Disposable income is the median per consumption unit (EU scale), 2024, converted to euros at the 2024 average rates; it is not adjusted for price levels, which run highest in Denmark and Norway (Eurostat price level indices).",
+    "Sweden's affordability chart uses median total earned income (sammanräknad förvärvsinkomst) per resident aged 20+, which includes pensions, so municipalities with many retirees read lower.",
+    "House prices are mean purchase prices of permanent småhus actually sold in 2025 (Lantmäteriet's property register via SCB); flats (bostadsrätter) are not published by municipality, so city-centre housing costs are understated.",
+    "Low income is each statistics office's relative measure (below 60% of its own national median disposable income per consumption unit); it does not adjust for local living costs.",
+    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest municipalities are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
   ]));
 
   return {

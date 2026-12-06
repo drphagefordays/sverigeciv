@@ -13,6 +13,7 @@ cols, rows, R, E0, N0 = m['cols'], m['rows'], m['R'], m['E0'], m['N0']
 size = cols * rows; SQ3 = math.sqrt(3); HEX_KM2 = 1.5 * SQ3 * R * R
 kcodes, lcodes = m['kcodes'], m['lcodes']
 owner, county, kweights = w['owner'], w['county'], w['kweights']
+exec(open('/tmp/se/build/nordic_hook.py').read())
 def W(name, obj):
     json.dump(obj, open(f'{OUT}/{name}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
 def center(i):
@@ -95,7 +96,7 @@ def econ(code):
     employed = num(j.get('A-U+US@res'))
     g = lambda *ks: sum(jobs[x] for x in ks) if all(jobs[x] is not None for x in ks) else None
     brp = num(k['brp_mnkr_2024'])
-    gdp = brp * 1e6 if brp is not None else None
+    gdp = round(brp * 1e6 / SEK) if brp is not None else None
     yields = {'food': g('agriculture'), 'production': g('mining_manufacturing', 'construction'), 'gold': gdp,
               'science': g('information', 'professional'), 'culture': g('arts')}
     inc = num(k['inc_median_tkr'])
@@ -103,8 +104,9 @@ def econ(code):
     growth = round(ps['2025'] / ps['2021'] - 1, 4) if ps['2021'] and ps['2025'] else None
     un = num(k['unemp_pct_16_65'])
     return {"population": int(pop) if pop is not None else None, "employed": int(employed) if employed else None, "yields": yields, "jobs": jobs,
-            "median_income": inc * 1000 if inc is not None else None, "median_rent": None, "home_value": PRICE.get(code) if PRICE_N.get(code, 0) >= 10 else None,
-            "home_sales": PRICE_N.get(code), "rent_m2": RENT.get(code), "rent_year": RENT_YEAR.get(code),
+            "median_income": round(SE_EQ[code]['eq_income'] / SEK) if code in SE_EQ else None, "earned_income": round(inc * 1000 / SEK) if inc is not None else None,
+            "median_rent": None, "home_value": round(PRICE[code] / SEK, -2) if PRICE_N.get(code, 0) >= 10 else None,
+            "home_sales": PRICE_N.get(code), "rent_m2": round(RENT[code] / SEK, 1) if code in RENT else None, "rent_year": RENT_YEAR.get(code), "country": "SE",
             "unemployment": round(un / 100, 4) if un is not None else None, "rent_burden": None,
             "gdp": gdp, "gdp_year": 2024, "growth": growth, "growth_years": [2021, 2025], "pop_series": ps}
 
@@ -141,6 +143,7 @@ def metrics(code):
 KM = {c: metrics(c) for c in kcodes}
 NM = metrics('00') if '00' in V else None
 exec(open('/tmp/se/build/extra_metrics.py').read())
+euro_se_km(); add_x_km()
 # national vote shares from summed kommun counts
 tot = Counter()
 for c in kcodes:
@@ -179,7 +182,8 @@ landshare = np.array([1.0] * size)
 print('pop placed in Swedish land cells', cellpop.sum())
 
 def cell_mix(i):
-    """kommun index -> weight for cell i: residents per kommun from the 1 km grid, else land-sample shares."""
+    """kommun index (into kcodes_all) -> weight for cell i: residents per kommun (SCB 1 km grid / HRSL abroad), else land-sample shares."""
+    if is_x(i): return x_mix(i)
     if cellkp.get(i) and sum(cellkp[i].values()) > 0:
         t = sum(cellkp[i].values()); return {k: v / t for k, v in cellkp[i].items()}, True
     return (kweights[i] or {}), False
@@ -187,11 +191,11 @@ def cell_mix(i):
 def lens_values(key, weighted=True, digits=4):
     vals = [None] * size
     for i in range(size):
-        if owner[i] < 0: continue
+        if owner_all[i] < 0: continue
         mix, haspop = cell_mix(i)
         num_ = den = 0.0
         for k, wt in mix.items():
-            v = KM[kcodes[k]].get(key)
+            v = KM[kcodes_all[k]].get(key)
             if v is None: continue
             num_ += wt * v; den += wt
         vals[i] = round(num_ / den, digits) if den else None
@@ -255,6 +259,8 @@ for code in order:
         "median_age": KM[code]['median_age'], "foreign_born": KM[code]['foreign_born'], "bachelors": KM[code]['bachelors'],
         "poverty": KM[code]['poverty'], "land_km2": KM[code]['land_km2'],
     })
+exec(open('/tmp/se/build/nordic_cities.py').read())
+cities.sort(key=lambda c: -c['population'])  # banners and the advisors expect biggest first
 # ranks and peers
 def rank(key, val):
     lst = [(val(c), c['population'], c['id']) for c in cities if val(c) is not None]
@@ -265,7 +271,7 @@ R_ = {'population': rank('population', lambda c: c['population']), 'gdp': rank('
 for y in ['food', 'production', 'gold', 'science', 'culture']: R_[y] = rank(y, lambda c, y=y: c['yields'][y])
 for c in cities:
     c['ranks'] = {k: v.get(c['id']) for k, v in R_.items()}
-    c['peers'] = [d['id'] for d in sorted((d for d in cities if d is not c), key=lambda d: abs(math.log(d['population'] / c['population'])))[:5]]
+    c['peers'] = [d['id'] for d in sorted((d for d in cities if d is not c and d.get('country') == c.get('country')), key=lambda d: abs(math.log(d['population'] / c['population'])))[:5]]
 print('cities', len(cities), 'without cell', sum(1 for c in cities if c['cell'] is None), 'dup cells', len(cities) - len(set(c['cell'] for c in cities)))
 W('cities', cities)
 
@@ -273,7 +279,7 @@ W('cities', cities)
 states_out = []
 for li, l in enumerate(lcodes):
     e = econ(l)
-    b = num(K[l]['brp_mnkr_2024']); e['gdp'] = b * 1e6 if b else None; e['yields']['gold'] = e['gdp']
+    b = num(K[l]['brp_mnkr_2024']); e['gdp'] = round(b * 1e6 / SEK) if b else None; e['yields']['gold'] = e['gdp']
     cells = [i for i in range(size) if owner[i] == li]
     land = {k: round(sum(w['pct'][k][i] for i in cells) / len(cells) / 100, 3) for k in w['pct']} if cells else None
     if cells:
@@ -284,18 +290,20 @@ for li, l in enumerate(lcodes):
         extent = math.sqrt(len(cells) * HEX_KM2)
         label = {"x": round(center(ci)[0], 1), "y": round(center(ci)[1], 1), "angle": 0, "size": round(max(14, min(60, extent / 6)), 1)}
     else: label = None
-    states_out.append({"fips": l, "abbr": LAN_ABBR[l], "name": LAN_SHORT[l], "full": LAN_NAME[l], **e, "label": label, "land": land, "energy": None})
+    states_out.append({"fips": l, "abbr": LAN_ABBR[l], "name": LAN_SHORT[l], "full": LAN_NAME[l] + ", Sweden", **e, "label": label, "land": land, "energy": None, "country": "SE"})
+exec(open('/tmp/se/build/nordic_states.py').read())
+STAGE = 'states'; exec(open('/tmp/se/build/nordic_gva.py').read())
 for y in ['food', 'production', 'gold', 'science', 'culture']:
     order_ = sorted(range(len(states_out)), key=lambda i: -(states_out[i]['yields'][y] or -1))
     for r, i in enumerate(order_): states_out[i].setdefault('ranks', {})[y] = r + 1
 W('states', states_out)
 
 nat = econ('00')
-nation = {"vintage": "SCB 2025", "year": 2025, "gdp_vintage": "SCB regional accounts (BRP), 2024", "currency": "SEK",
-          "nation": nat, "yields": YIELDS, "industries": {k: lbl for k, _, lbl in IND}, "gdp_industries": {}}
+exec(open('/tmp/se/build/nordic_nation.py').read())
+STAGE = 'nation'; exec(open('/tmp/se/build/nordic_gva.py').read())
 W('nation', nation)
 print('nation pop', nat['population'], 'gdp', nat['gdp'], 'employed', nat['employed'], 'yields', nat['yields'])
-pickle.dump(dict(KM=KM, cellpop=cellpop, cities=cities), open('/tmp/se/cache/data_mid.pkl', 'wb'))
+pickle.dump(dict(KM=KM, cellpop=cellpop, cities=cities, kcodes_all=kcodes_all, owner_all=owner_all, county_all=county_all), open('/tmp/se/cache/data_mid.pkl', 'wb'))
 
 # ---------------- lenses ----------------
 RAMPS = {
@@ -322,6 +330,8 @@ dens = [None] * size
 for i in range(size):
     if owner[i] >= 0:
         dens[i] = round(cellpop[i] / HEX_KM2, 2)
+    elif owner_all[i] >= 0:
+        dens[i] = round(xcellpop[i] / HEX_KM2, 2)
 dv = [x for x in dens if x is not None and x > 0]
 add('density', 'people', 'Population', 'l-people', '👥', 'people / km²', 'float', 'log', 'neutral', dens,
     "Residents per km² of hex (about 260 km²), from SCB's 1 km population grid for 31 December 2025: every populated square is counted in the hex that contains its centre. Water inside a hex counts toward its area, so lakeshore and coastal hexes read a little low." + PCTNOTE,
@@ -360,6 +370,7 @@ cats = [{"id": p, "name": n, "color": col} for p, n, col in PARTIES]
 lp = [None] * size
 for i in range(size):
     if owner[i] < 0: continue
+    if is_x(i): continue
     mix, _ = cell_mix(i); acc = Counter()
     for k, wt in mix.items():
         for p, _, _ in PARTIES:
@@ -383,22 +394,23 @@ for p, n, col in PARTIES:
         f"{n}'s share of valid votes in the 2026 Riksdag election, by kommun (SCB TAB2706)." + MIX + PCTNOTE, 'scb_val', ramp=ramp)
 # land
 pct_ = w['pct']
-landv = lambda key: [round(pct_[key][i] / 100, 3) if owner[i] >= 0 else None for i in range(size)]
+landv = lambda key: [round(pct_[key][i] / 100, 3) if owner_all[i] >= 0 else None for i in range(size)]
 add('forest', 'land', 'Forest', 'l-forest', '🌲', 'share of land', 'pct', 'linear', 'neutral', landv('forest'),
     "Share of the hex's land sample points that ESA WorldCover 2021 classes as tree cover.", 'worldcover', ramp=RAMPS['forest'], domain=[0, 1])
-farm = [round((pct_['crop'][i] + pct_['grass'][i]) / 100, 3) if owner[i] >= 0 else None for i in range(size)]
+farm = [round((pct_['crop'][i] + pct_['grass'][i]) / 100, 3) if owner_all[i] >= 0 else None for i in range(size)]
 add('farmland', 'land', 'Open land', 'l-farmland', '🌾', 'share of land', 'pct', 'linear', 'neutral', farm,
     "Share of land sample points classed as cropland or grassland by ESA WorldCover 2021. In Sweden most 'grassland' is ley and pasture on farms, so the two are shown together.", 'worldcover', domain=[0, round(max(x for x in farm if x is not None), 2)])
 dev = landv('developed')
 add('developed', 'land', 'Built-up', 'l-developed', '🏙️', 'share of land', 'pct', 'linear', 'neutral', dev,
     "Share of land sample points classed as built-up by ESA WorldCover 2021 (10 m buildings, roads and paved surfaces, sampled at about 320 m).", 'worldcover', domain=[0, round(max(x for x in dev if x is not None), 2)])
 exec(open('/tmp/se/build/extra_lenses.py').read())
+exec(open('/tmp/se/build/nordic_lenses.py').read())
 groups = [{"id": "people", "name": "People"}, {"id": "prosperity", "name": "Prosperity"}, {"id": "knowledge", "name": "Knowledge"},
-          {"id": "life", "name": "Daily life"}, {"id": "election", "name": "Election 2026"}, {"id": "faith", "name": "Faith"},
+          {"id": "life", "name": "Daily life"}, {"id": "election", "name": "Elections"}, {"id": "faith", "name": "Faith"},
           {"id": "hazards", "name": "Hazards"}, {"id": "energy", "name": "Energy & climate"}, {"id": "land", "name": "Land"}]
 W('lenses', {"vintage": "SCB 2025 (kommuner)", "groups": groups, "lenses": lenses})
 print('lenses', [l['id'] for l in lenses])
-pickle.dump(dict(KM=KM, cellpop=cellpop, cities=cities, cellmix={i: cell_mix(i)[0] for i in range(size) if owner[i] >= 0}, NAMES=NAMES, LAN_ABBR=LAN_ABBR, LAN_SHORT=LAN_SHORT, LAN_NAME=LAN_NAME, K=K, J=J, KOL_YEAR=KOL_YEAR, states=states_out), open('/tmp/se/cache/data_mid.pkl', 'wb'))
+pickle.dump(dict(KM=KM, cellpop=cellpop, cities=cities, cellmix={i: cell_mix(i)[0] for i in range(size) if owner_all[i] >= 0}, kcodes_all=kcodes_all, owner_all=owner_all, county_all=county_all, xcellpop=xcellpop, NAMES=NAMES, LAN_ABBR=LAN_ABBR, LAN_SHORT=LAN_SHORT, LAN_NAME=LAN_NAME, K=K, J=J, KOL_YEAR=KOL_YEAR, states=states_out), open('/tmp/se/cache/data_mid.pkl', 'wb'))
 
 # ---------------- world.json ----------------
 U, Hh, Mm, Pk = w['thresholds']
@@ -424,14 +436,14 @@ COVER = [
 cover_table = [{"id": 0, "key": "none", "name": "None", "rule": "Water or foreign land."}] + [
     {"id": c, "key": k, "name": n, "color": col, "worldcover": codes, "rule": r} for c, k, n, col, codes, r in COVER]
 world = {"version": 2, "grid": {"radius": R, "cols": cols, "rows": rows}, "width": round(m['width'], 1), "height": round(m['height'], 1),
-         "margin": m['MARGIN'], "owner": owner, "county": county, "elev": w['elev'], "elev_max": w['elev_max'], "water": w['water'],
+         "margin": m['MARGIN'], "owner": owner_all, "county": county_all, "elev": w['elev'], "elev_max": w['elev_max'], "water": w['water'],
          "relief": w['relief'], "cover": w['cover'], "pct": w['pct'],
          "tables": {"water": WATER_TABLE, "relief": RELIEF_TABLE, "cover": cover_table,
                     "notes": {"water": "Water and land come from ESA WorldCover 2021 sampled on a 2 km lattice (about 73 points per hex).",
                               "relief": "From Copernicus GLO-90 DEM samples on the same 2 km lattice; water samples are left out. A hex whose lower 60% of samples is flat lowland is eased one class (valley floors).",
                               "cover": "From ESA WorldCover 2021 v200, read at about 320 m and sampled on a 2 km lattice. Shares are of land points, rounded to whole percent. WorldCover has no pasture class, so pasture is 0 and farm grassland is under grassland."}},
-         "states": [{"fips": l, "abbr": LAN_ABBR[l], "name": LAN_SHORT[l]} for l in lcodes],
-         "counties": [{"geoid": k, "name": NAMES[k]} for k in kcodes], "rivers": []}
+         "states": [{"fips": l, "abbr": LAN_ABBR[l], "name": LAN_SHORT[l], "country": "SE"} for l in lcodes] + [{"fips": l, "abbr": ABBR_X[l], "name": _names_x[l], "country": l[:2]} for l in lcodes_x],
+         "counties": [{"geoid": k, "name": NAMES[k]} for k in kcodes] + [{"geoid": k, "name": _names_x[k]} for k in kcodes_x], "rivers": []}
 W('world', world)
 print('world written')
 
@@ -442,11 +454,14 @@ CF = [("geoid", "Code", "text", None, "neutral", "scb", "4-digit kommun code."),
       ("population", "Population", "int", "people", "neutral", "scb", "Residents on 31 Dec 2025 (SCB TAB628)."),
       ("land_km2", "Land area", "km2", "km²", "neutral", "scb", "Land area, km² (SCB TAB628)."),
       ("density", "Density", "float", "people / km²", "neutral", "scb", "Population ÷ land area."),
-      ("income", "Median income", "usd", "SEK / year", "good", "scb", "Median total earned income, residents 20+, 2024 (SCB TAB3554)."),
+      ("country", "Country", "text", None, "neutral", "scb", "SE Sweden, NO Norway, FI Finland, DK Denmark."),
+      ("eq_income", "Income per consumption unit", "usd", "€ / year", "good", "scb", "Median household disposable income per consumption unit, 2024, in euros at the 2024 average rate (SCB TAB1121; StatFin 14ww; DST IFOR22; Norway estimated from SSB 06944 and 09557)."),
+      ("gini", "Gini", "float", "0–1", "bad", "scb", "Gini coefficient of disposable income per consumption unit, 2024 (SCB TAB1121; SSB 09114; StatFin 14ww; DST IFOR41)."),
+      ("income", "Earned income (SE)", "usd", "€ / year", "good", "scb", "Sweden only: median total earned income, residents 20+, 2024 (SCB TAB3554)."),
       ("poverty", "Low income", "pct", None, "bad", "scb", "Share with low economic standard (<60% of national median), 2024 (SCB TAB6685)."),
-      ("home_value", "House price", "usd", "SEK, mean sale", "neutral", "scb", "Mean purchase price of permanent detached and terraced houses (småhus) sold in 2025, where at least 10 were sold (SCB TAB1169)."),
+      ("home_value", "House price", "usd", "€, mean sale", "neutral", "scb", "Mean purchase price of permanent detached and terraced houses (småhus) sold in 2025, where at least 10 were sold (SCB TAB1169)."),
       ("home_sales", "Houses sold", "int", "2025", "neutral", "scb", "Permanent småhus sold in 2025 (SCB TAB1169)."),
-      ("rent_m2", "Rent per m²", "usd", "SEK / m² / year", "neutral", "scb", "Median annual rent per square metre in rental flats, latest year (SCB TAB4590)."),
+      ("rent_m2", "Rent per m²", "usd", "€ / m² / year", "neutral", "scb", "Median annual rent per square metre in rental flats, latest year (SCB TAB4590)."),
       ("median_age", "Mean age", "years", "years", "neutral", "scb", "Mean age, 2025 (SCB TAB637)."),
       ("foreign_born", "Born abroad", "pct", None, "neutral", "scb", "Share born outside Sweden, 2025 (SCB TAB6646)."),
       ("bachelors", "Degrees", "pct", None, "good", "scb", "Share of 25–65-year-olds with 3+ years of post-secondary education, 2025 (SCB TAB6534)."),
@@ -454,7 +469,7 @@ CF = [("geoid", "Code", "text", None, "neutral", "scb", "4-digit kommun code."),
       ("homeownership", "Own house", "pct", None, "neutral", "scb", "Residents in äganderätt dwellings, 2025 (SCB TAB6253)."),
       ("condo", "Bostadsrätt", "pct", None, "neutral", "scb", "Residents in bostadsrätt dwellings, 2025 (SCB TAB6253)."),
       ("rental", "Renters", "pct", None, "neutral", "scb", "Residents in rental dwellings, 2025 (SCB TAB6253)."),
-      ("gdp_per_capita", "BRP / resident", "usd", "SEK", "neutral", "scb", "Gross regional product 2024 ÷ population 2025 (SCB TAB3143)."),
+      ("gdp_per_capita", "BRP / resident", "usd", "€", "neutral", "scb", "Gross regional product ÷ population, euros. Sweden: SCB TAB3143 (2024). Norway, Finland, Denmark: regional GDP (Eurostat NUTS 3; SSB 09391 mainland value added for Norway, 2023) shared out by jobs at the workplace (estimate)."),
       ("growth", "Growth", "pct", None, "good", "scb", "Population change 2021–2025 (SCB TAB628)."),
       ("turnout", "Turnout", "pct", None, "good", "scb_val", "Riksdag election 2026 turnout (SCB TAB2707)."),
       ] + [("vote_" + p, n, "pct", None, "neutral", "scb_val", f"{n}, share of valid votes, Riksdag 2026 (SCB TAB2706).") for p, n, _ in PARTIES] + [
@@ -464,7 +479,7 @@ CF = [("geoid", "Code", "text", None, "neutral", "scb", "4-digit kommun code."),
       ("developed", "Built-up", "pct", None, "neutral", "worldcover", "Mean built-up share of the kommun's hexes."),
       ("elder", "Aged 65+", "pct", None, "neutral", "scb", "Share aged 65+, 2025 (SCB TAB5557)."),
       ("tax_rate", "Income tax", "pct", None, "neutral", "scb", "Kommunal + regional income-tax rate 2026 (SCB TAB2017)."),
-      ("welfare_cost", "Social assistance", "usd", "SEK / resident", "bad", "kolada", "Ekonomiskt bistånd, SEK per resident (Kolada N31001)."),
+      ("welfare_cost", "Social assistance", "usd", "€ / resident", "bad", "kolada", "Ekonomiskt bistånd, euros per resident (Kolada N31001)."),
       ("new_firms", "New firms", "float", "per 1,000 aged 16–64", "good", "kolada", "Newly started firms (Kolada N00999)."),
       ("gigabit", "Gigabit", "pct", None, "good", "kolada", "Households with ≥1 Gbit/s broadband available (Kolada N07918)."),
       ("merit", "School grades", "float", "merit points", "good", "kolada", "Mean year-9 merit rating (Kolada N15507)."),
@@ -484,7 +499,7 @@ CF = [("geoid", "Code", "text", None, "neutral", "scb", "4-digit kommun code."),
       ("violent_crime", "Violent crime", "float", "per 100,000", "bad", "kolada", "Kolada N07403."),
       ("safety_index", "Safety index", "float", "index", "good", "kolada", "Kolada N00301, Trygghet och säkerhet – kommunindex."),
       ("trust_riksdag", "Trust in MPs", "pct", None, "good", "kolada", "Medborgarundersökningen: trust in Riksdag politicians (Kolada N00665; 2025 participants only)."),
-      ("culture_cost", "Culture budget", "usd", "SEK / resident", "neutral", "kolada", "Kolada N09022."),
+      ("culture_cost", "Culture budget", "usd", "€ / resident", "neutral", "kolada", "Kolada N09022, euros."),
       ("church", "Church of Sweden", "pct", None, "neutral", "svk", "Svenska kyrkan members ÷ residents, 31 Dec 2021."),
       ("top_origin", "Top birth country abroad", "text", None, "neutral", "scb", "Most common foreign birth country, 2025 (SCB TAB6646)."),
       ("hazard_calls", "Storm/flood/slide call-outs", "int", "2005–2025", "bad", "mcf", "Rescue-service call-outs to storm damage, river floods and landslides, 2005–2025 (MCF B11)."),
@@ -499,25 +514,42 @@ CF = [("geoid", "Code", "text", None, "neutral", "scb", "4-digit kommun code."),
       ("cell", "Cell", "int", None, "neutral", "scb", "A representative land hex.")]
 city_by = {c['id']: c for c in cities}
 rows_ = []
-for ki, k in enumerate(kcodes):
+_cells_of = defaultdict(list)
+for i in range(size):
+    if owner_all[i] >= 0:
+        for kk in (cell_mix(i)[0] or {}): _cells_of[kk].append(i)
+for ki, k in enumerate(kcodes_all):
     mm = KM[k]
-    cells = [i for i in range(size) if owner[i] >= 0 and kidx.get(k) in (cell_mix(i)[0] or {})]
+    cells = _cells_of.get(kidx_all[k], [])
     def landmean(key):
         tot = wsum = 0
         for i in cells:
-            wt = cell_mix(i)[0][kidx[k]]; tot += wt * w['pct'][key][i] / 100; wsum += wt
+            wt = cell_mix(i)[0][kidx_all[k]]; tot += wt * w['pct'][key][i] / 100; wsum += wt
         return round(tot / wsum, 3) if wsum else None
     row = []
     for key, *_ in CF:
         if key == 'geoid': v = k
-        elif key == 'name': v = NAMES[k]
-        elif key == 'state': v = LAN_ABBR[k[:2]]
+        elif key == 'name': v = NAMES[k] if k in NAMES else _names_x[k]
+        elif key == 'state': v = LAN_ABBR[k[:2]] if k in NAMES else ABBR_X[lan_of_x[k]]
+        elif key == 'country': v = mm.get('country', 'SE')
         elif key in ('forest', 'crop', 'developed'): v = landmean(key)
         elif key == 'cbsa': v = k
         elif key == 'cell': v = city_by[k]['cell']
         else: v = mm.get(key)
         row.append(v)
     rows_.append(row)
-W('counties', {"vintage": "SCB 2025", "fields": [dict(zip(["key", "label", "format", "unit", "higher_is", "source", "description"], f)) for f in CF],
+_FMAP = {'median_age': 'age', 'gdp_per_capita': 'gdp_pc', 'life': 'life_exp', 'crop': 'farmland'}
+_cfields = []
+for _j, f in enumerate(CF):
+    d = dict(zip(["key", "label", "format", "unit", "higher_is", "source", "description"], f))
+    _abroad = sum(1 for r in rows_ if r[_j] is not None and str(r[0])[:2] in ('NO', 'FI', 'DK'))
+    _ak = _FMAP.get(d['key'], d['key'])
+    if _ak in ABROAD and d['key'] not in ('eq_income', 'gini'): d['description'] = (d['description'] or '') + ' ' + ABROAD[_ak]
+    elif _abroad == 0 and d['key'] not in ('geoid', 'name', 'state', 'cell', 'cbsa') and not (d['description'] or '').startswith('Sweden only'):
+        d['description'] = 'Sweden only (no comparable municipal series found for Norway, Finland or Denmark): ' + (d['description'] or '')
+        d['only'] = 'SE'
+    if d['key'] == 'church': d['label'] = 'Folk church'
+    _cfields.append(d)
+W('counties', {"vintage": "SCB, SSB, Statistics Finland, Statistics Denmark (2025)", "fields": _cfields,
                "columns": [f[0] for f in CF], "rows": rows_})
 print('counties written')

@@ -23,32 +23,48 @@ export function mount(ctx) {
   const jobInd = Object.keys(nation.industries || {});
 
   // --- headline -------------------------------------------------------------------------------------------------
+  // Value added by industry is Eurostat national accounts (all four countries, euros); its total includes Norway's
+  // offshore sector, so shares divide by the GVA total, not by the mainland GDP shown elsewhere.
+  const gvaTot = n.gva_total || Object.values(gdpInd).reduce((a, v) => a + (fin(v) ? v : 0), 0);
   const topInd = Object.entries(gdpInd).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1])[0];
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: `GDP ${n.gdp_year || ""}`, value: money(n.gdp), sub: "current kronor" },
+    { label: `GDP ${n.gdp_year || ""}`, value: money(n.gdp), sub: "euros, regional accounts" },
     { label: "Per person", value: money(ratio(n.gdp, n.population)), sub: "GDP ÷ residents" },
-    { label: "Top industry", value: topInd ? short(nation.gdp_industries?.[topInd[0]] || topInd[0]) : "–", sub: topInd ? `${pct(topInd[1] / n.gdp)} of GDP` : "" },
+    { label: "Top industry", value: topInd ? short(nation.gdp_industries?.[topInd[0]] || topInd[0]) : "–", sub: topInd ? `${pct(topInd[1] / gvaTot)} of value added` : "" },
   ]));
 
   // --- GDP by industry ------------------------------------------------------------------------------------------
   const stRows = data.levels.states.rows;
-  const indBody = section(el, { title: "GDP by industry", kicker: "Sweden", note: "Value added by each industry, where the work is done. Hover an industry to light up the län where it is the biggest share of the economy; click it to rank the kommuner that specialise in it." });
-  const indRows = Object.entries(gdpInd).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({
-    key: k, label: short(nation.gdp_industries?.[k] || k), full: nation.gdp_industries?.[k], value: v, text: money(v), sub: pct(v / n.gdp), icon: indIcon(k),
-  }));
+  const CC = nation.countries || {};
+  let indCountry = "all";
+  const indBody = section(el, { title: "GDP by industry", kicker: "Eurostat national accounts, 2024", note: "Gross value added by each industry, where the work is done. Hover an industry to light up the regions where it is the biggest share of the economy (regional accounts, 2023; Norway has no regional breakdown); click it to rank the municipalities that specialise in it." });
+  segmented(indBody, { label: "Country", value: indCountry, options: [{ value: "all", label: nation.name || "All" }, ...Object.entries(CC).map(([k, c]) => ({ value: k, label: c.name }))], onChange: (v) => { indCountry = v; drawInd(); } });
+  const indHost = document.createElement("div"); indBody.appendChild(indHost);
+  const indNote = document.createElement("p"); indNote.className = "adv-note"; indBody.appendChild(indNote);
   const states = app.data.states || [];
-  const indBars = barList(indBody, {
-    rows: indRows, ariaLabel: "GDP by industry",
-    onHover: (r) => {
-      if (!r) return link.hover(null);
-      const top = states.map((s, i) => ({ i, v: ratio(s.gdp_by_industry?.[r.key], s.gdp) })).filter((x) => fin(x.v)).sort((a, b) => b.v - a.v).slice(0, 8);
-      link.hover({ states: new Set(top.map((x) => x.i)), dimOthers: true });
-    },
-    onClick: (r) => { setIndustry(r.key === "government" ? "public_admin" : r.key); specBody.scrollIntoView({ behavior: "smooth", block: "start" }); },
-  });
+  let indBars = { setSelected() {}, setHot() {} };
+  function drawInd() {
+    const src = indCountry === "all" ? gdpInd : CC[indCountry]?.gdp_by_industry || {};
+    const tot = indCountry === "all" ? gvaTot : CC[indCountry]?.gva_total;
+    const indRows = Object.entries(src).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({
+      key: k, label: short(nation.gdp_industries?.[k] || k), full: nation.gdp_industries?.[k], value: v, text: money(v), sub: pct(v / tot), icon: indIcon(k),
+    }));
+    indHost.innerHTML = "";
+    indBars = barList(indHost, {
+      rows: indRows, ariaLabel: "GDP by industry",
+      onHover: (r) => {
+        if (!r) return link.hover(null);
+        const top = states.map((s, i) => ({ i, v: (indCountry === "all" || s.country === indCountry) ? ratio(s.gdp_by_industry?.[r.key], s.gva_total) : null })).filter((x) => fin(x.v)).sort((a, b) => b.v - a.v).slice(0, 8);
+        link.hover({ states: new Set(top.map((x) => x.i)), dimOthers: true });
+      },
+      onClick: (r) => { setIndustry(r.key); specBody.scrollIntoView({ behavior: "smooth", block: "start" }); },
+    });
+    indNote.textContent = `Total value added ${money(tot)}.${indCountry === "all" || indCountry === "NO" ? " Norway's figure includes offshore oil and gas (mining & quarrying), which the regional GDP on the map leaves out." : ""}`;
+  }
+  drawInd();
 
   // --- map: metro GDP circles -----------------------------------------------------------------------------------
-  const mapBody = section(el, { title: "Kommun economies on the map", note: "Each circle is a kommun: its area is the kommun's GDP, its colour GDP per person. Hover a circle for numbers; click to open the kommun." });
+  const mapBody = section(el, { title: "Municipality economies on the map", note: "Each circle is a municipality: its area is the municipality's GDP, its colour GDP per person. Hover a circle for numbers; click to open the municipality." });
   const ppDomain = robustDomain(rows.filter((r) => r.v.population >= 30000).map((r) => r.v.gdp_pc), 0.03, true) || [30000, 120000];
   const ppColor = colorScale({ type: "seq", domain: ppDomain, ramp: RAMPS.gold });
   const gMax = Math.max(...rows.map((r) => r.v.gdp || 0));
@@ -69,7 +85,7 @@ export function mount(ctx) {
     + sizeLegend([1e10, 1e11, 1e12].filter((v) => v <= gMax), (v) => 30 * Math.sqrt(v / gMax) , money, "Circle area = GDP (at the home zoom)"));
 
   // --- leaders --------------------------------------------------------------------------------------------------
-  const lBody = section(el, { title: "Leading kommuner", note: `GDP per person ranks only kommuner of ${count3(METRO_MIN)}+ people (small areas with one big plant or mine swing wildly).` });
+  const lBody = section(el, { title: "Leading municipalities", note: `GDP per person ranks only municipalities of ${count3(METRO_MIN)}+ people (small areas with one big plant or mine swing wildly).` });
   const big = rows.filter((r) => (r.v.population || 0) >= METRO_MIN);
   segmented(lBody, {
     label: "Rank by", value: "gdp",
@@ -77,20 +93,20 @@ export function mount(ctx) {
     onChange: (v) => { table.setRows(v === "gdp" ? rows : big); table.setColumns(cols, { key: v, dir: "desc" }); },
   });
   const cols = [
-    { key: "name", label: "Kommun", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+    { key: "name", label: "Municipality", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
     { key: "gdp", label: "GDP", value: (r) => r.v.gdp, text: (r) => money(r.v.gdp), bar: { max: gMax, color: "rgba(224,181,76,.35)" } },
     { key: "gdp_pc", label: "Per person", value: (r) => r.v.gdp_pc, text: (r) => money(r.v.gdp_pc) },
     { key: "growth", label: "Growth", value: (r) => r.v.growth, text: (r) => signedPct(r.v.growth) },
   ];
   const table = createTable(lBody, {
-    caption: "Kommuner by GDP", columns: cols, rows, sort: { key: "gdp", dir: "desc" }, rank: true, maxHeight: 280,
-    search: "Search kommuner",
+    caption: "Municipalities by GDP", columns: cols, rows, sort: { key: "gdp", dir: "desc" }, rank: true, maxHeight: 280,
+    search: "Search municipalities",
     onHover: (r) => { link.hover(r ? rowsHighlight(metros, [r]) : null); bubbles.setHot(r ? r.key : null); scatter.setHot(r ? r.key : null); },
     onClick: (r) => app.selectCity(r.ref),
   });
 
   // --- specialisation -------------------------------------------------------------------------------------------
-  const specBody = section(el, { title: "Who specialises in what", note: `Location quotient: the share of a kommun's employed residents in the industry ÷ the national share. ×2 means twice as concentrated as the country. Kommuner of ${count3(METRO_MIN)}+ people; the 15 most specialised are outlined on the map.` });
+  const specBody = section(el, { title: "Who specialises in what", note: `Location quotient: the share of a municipality's employed residents in the industry ÷ the national share. ×2 means twice as concentrated as the country. Municipalities of ${count3(METRO_MIN)}+ people; the 15 most specialised are outlined on the map.` });
   let industry = params.industry && jobInd.includes(params.industry) ? params.industry : "manufacturing";
   const indSel = selectBox(specBody, {
     label: "Industry", value: industry,
@@ -106,9 +122,9 @@ export function mount(ctx) {
     return us ? ratio(ratio(o.jobs?.[k], o.employed), us) : null;
   };
   const specTable = createTable(specBody, {
-    caption: "Most specialised kommuner", rank: true, maxHeight: 260, rows: [],
+    caption: "Most specialised municipalities", rank: true, maxHeight: 260, rows: [],
     columns: [
-      { key: "name", label: "Kommun", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+      { key: "name", label: "Municipality", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
       { key: "share", label: "Share of jobs", value: (r) => ratio(r.ref.jobs?.[industry], r.ref.employed), text: (r) => pct(ratio(r.ref.jobs?.[industry], r.ref.employed)) },
       { key: "lq", label: "LQ", value: (r) => lq(r), text: (r) => (fin(lq(r)) ? `×${lq(r).toFixed(2)}` : "–"), bar: { max: 1, color: "rgba(74,134,214,.4)" } },
       { key: "workers", label: "Workers", value: (r) => r.ref.jobs?.[industry], text: (r) => count3(r.ref.jobs?.[industry]) },
@@ -119,7 +135,7 @@ export function mount(ctx) {
   });
 
   // --- scatter --------------------------------------------------------------------------------------------------
-  const scBody = section(el, { title: "Growth vs output", note: "Each dot is a kommun: GDP per person across, population growth up, size = population. Drag a rectangle to select kommuner and outline them on the map." });
+  const scBody = section(el, { title: "Growth vs output", note: "Each dot is a municipality: GDP per person across, population growth up, size = population. Drag a rectangle to select municipalities and outline them on the map." });
   const scCtl = document.createElement("div");
   scCtl.className = "adv-row";
   scBody.appendChild(scCtl);
@@ -129,14 +145,14 @@ export function mount(ctx) {
     options: [{ value: "lq", label: "Specialisation (chosen industry)" }, { value: "unemployment", label: "Unemployment" }, { value: "median_income", label: "Income" }, { value: "none", label: "None" }],
     onChange: (v) => { colorBy = v; drawScatter(); },
   });
-  segmented(scCtl, { label: "Kommuner", value: "big", options: [{ value: "big", label: `${count3(METRO_MIN)}+` }, { value: "all", label: "All" }], onChange: (v) => { allMetros = v === "all"; drawScatter(); } });
+  segmented(scCtl, { label: "Municipalities", value: "big", options: [{ value: "big", label: `${count3(METRO_MIN)}+` }, { value: "all", label: "All" }], onChange: (v) => { allMetros = v === "all"; drawScatter(); } });
   const legendEl = document.createElement("div");
   const scatter = createScatter(scBody, {
     points: [], height: 300,
     x: { label: "GDP per person", fmt: (v) => money(v), log: true },
     y: { label: "Population growth", fmt: (v) => fmtShort("signed", v) },
     size: { label: "Population", fmt: count3, max: 15, min: 2 },
-    refY: [{ v: n.growth ?? 0, label: `Sweden ${signedPct(n.growth)}` }],
+    refY: [{ v: n.growth ?? 0, label: `Norden ${signedPct(n.growth)}` }],
     onHover: (p) => { link.hover(p ? rowsHighlight(metros, [p.row]) : null); bubbles.setHot(p ? p.key : null); table.setHot(p ? p.key : null, false); },
     onClick: (p) => app.selectCity(p.row.ref),
     onBrush: (set) => {
@@ -153,7 +169,7 @@ export function mount(ctx) {
   function brushSummary(sel) {
     const pop = sel.reduce((a, r) => a + (r.v.population || 0), 0);
     const gdp = sel.reduce((a, r) => a + (r.v.gdp || 0), 0);
-    return `<b>${sel.length}</b> kommuner selected · ${count3(pop)} people · ${money(gdp)} GDP (${pct(gdp / n.gdp)} of Sweden) ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
+    return `<b>${sel.length}</b> municipalities selected · ${count3(pop)} people · ${money(gdp)} GDP (${pct(gdp / n.gdp)} of Norden) ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
   }
   brushInfo.addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) { scatter.setSelected(null); link.base(specHighlight()); bubbles.setSelected(null); brushInfo.innerHTML = ""; } });
 
@@ -187,24 +203,25 @@ export function mount(ctx) {
     specTop = list.slice(0, 15);
     const maxLq = Math.max(1, ...list.slice(0, 40).map((r) => lq(r)));
     specTable.setColumns([
-      { key: "name", label: "Kommun", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+      { key: "name", label: "Municipality", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
       { key: "share", label: "Share of jobs", value: (r) => ratio(r.ref.jobs?.[industry], r.ref.employed), text: (r) => pct(ratio(r.ref.jobs?.[industry], r.ref.employed)) },
       { key: "lq", label: "LQ", value: (r) => lq(r), text: (r) => (fin(lq(r)) ? `×${lq(r).toFixed(2)}` : "–"), bar: { max: maxLq, color: "rgba(74,134,214,.45)" } },
       { key: "workers", label: "Workers", value: (r) => r.ref.jobs?.[industry], text: (r) => count3(r.ref.jobs?.[industry]) },
     ], { key: "lq", dir: "desc" });
     specTable.setRows(list);
     const us = ratio(n.jobs?.[k], n.employed);
-    specInfo.innerHTML = `Sweden: <b>${pct(us)}</b> of employed residents (${count3(n.jobs?.[k])} people) work in ${esc(short(nation.industries[k]).toLowerCase())}.`;
+    specInfo.innerHTML = `Norden: <b>${pct(us)}</b> of employed residents (${count3(n.jobs?.[k])} people) work in ${esc(short(nation.industries[k]).toLowerCase())}.`;
     if (!scatter.selected) link.base(specHighlight());
-    indBars.setSelected(k === "public_admin" ? "government" : k);
+    indBars.setSelected(k);
     drawScatter();
   }
   setIndustry(industry);
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["scb"], [
-    "GDP is SCB's regional accounts (bruttoregionprodukt), counted where the work is done; jobs and specialisation are employed residents by industry (SCB BAS), counted where workers live, so a commuter suburb's workers count in its own kommun.",
-    `GDP is ${esc(nation.gdp_vintage || "SCB")} while population is ${esc(nation.vintage || "SCB")}: per-person figures divide numbers a year apart.`,
-    "Kommun GDP is SCB's experimental kommun-level split of regional GDP; it is not broken down by industry, so the industry chart uses national value added.",
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["scb", "nordic", "eurostat_gva"], [
+    "GDP is regional accounts, counted where the work is done: SCB (Sweden, by kommun and län, 2024), Eurostat NUTS 3 (Finland and Denmark, 2024) and SSB mainland value added by fylke (Norway, 2023, leaving out the continental shelf). Jobs and specialisation are employed residents by industry, counted where workers live (SCB BAS 2025, SSB 07984 2025, StatFin 115i 2024, DST RAS301 2024), so a commuter suburb's workers count in its own municipality.",
+    `GDP is ${esc(nation.gdp_vintage || "")} while population is ${esc(nation.vintage || "")}: per-person figures divide numbers up to two years apart.`,
+    "Only SCB publishes GDP by municipality (an experimental split). Elsewhere each region's GDP is shared among its municipalities by jobs at the workplace, so municipal GDP outside Sweden is an estimate.",
+    "The industry chart is Eurostat national value added (nama_10_a64, 2024); region highlights use Eurostat regional value added (nama_10r_3gva, 2023), which groups some industries. Eurostat publishes no regional breakdown for Norway."
   ]));
 
   return {
